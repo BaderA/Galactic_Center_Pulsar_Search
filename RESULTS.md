@@ -1,0 +1,263 @@
+# First run: 2026-11-30
+
+Data: MeerKAT 1.28 GHz Galactic Center mosaic (Heywood et al. 2022), 12' x 12' cutout
+centered on Sgr A* (657 x 657 px, 1.1"/px, 4" beam).
+
+## Sanity checks
+- Sgr A* recovered 0.6" from its catalog position, spectral index +0.29 (flat, as expected).
+  The magnetar SGR J1745-2900 is blended with it at this resolution.
+
+## Counts
+122 sources above 5 sigma (local) -> 102 extended, 13 flat-spectrum, **7 candidates**.
+
+| Tier | RA, Dec (J2000) | From Sgr A* | Peak (mJy/beam) | alpha | R | Notes |
+|---|---|---|---|---|---|---|
+| 1 | 17:45:57.64 -29:04:25.8 | 5.5' | 0.54 | -2.53 +/- 0.40 | 1.13 | clean, isolated blob |
+| 2 | 17:45:35.69 -29:02:47.3 | 2.5' | 1.20 | -1.16 +/- 0.09 | 1.32 | inside BL 8' bulge; faint on bright background |
+| 2 | 17:45:34.19 -29:03:36.8 | 3.4' | 0.95 | -1.14 +/- 0.11 | 1.05 | inside BL 8' bulge; clear point source |
+| 2 | 17:45:23.02 -29:02:00.9 | 4.0' | 1.05 | -1.06 +/- 0.12 | 1.45 | near a filament |
+| 3 | 17:45:36.45 -29:05:43.3 | 5.3' | 0.34 | masked | 1.37 | not visible in stamp; next to a bright source, likely an artifact |
+| 3 | 17:45:21.05 -28:54:44.2 | 7.1' | 0.51 | masked | 1.19 | clear point source |
+| 3 | 17:46:03.12 -29:05:38.7 | 7.2' | 0.23 | masked | 1.34 | faint, noisy field |
+
+## Main limitation found
+Rough 5-sigma detection limits (bright extended emission dominates near the center):
+- inside the BL deep beam (< 42" of Sgr A*): ~30 mJy/beam
+- 42"-2': ~10 mJy/beam
+- 2'-4': ~3 mJy/beam
+- 4'-6': ~1 mJy/beam
+
+The BL 8.2 ms candidate (0.007 mJy at X-band) would be about 0.2 mJy at 1.28 GHz for a typical
+spectrum (alpha = -1.6): roughly 100x below what this image can detect in that beam. These images
+can't confirm or rule it out. Probing the inner arcminute needs higher resolution and higher
+frequency (e.g. VLA A-configuration at 5-10 GHz), where Sgr A West is resolved out and fainter.
+
+## Cross-match (2026-11-30)
+Catalogs: ATNF pulsars and Chandra Source Catalog (CSC) / 4XMM via NASA HEASARC; VLA 5.5 GHz
+compact variables and transients from Zhao, Morris & Goss 2020 (110 sources, 0.4" resolution).
+
+| Cand. | Known pulsar | Chandra (CSC) within ~3" | VLA (Zhao+2020) | Verdict |
+|---|---|---|---|---|
+| T1 17:45:57.64 -29:04:25.8 | none | 2CXO J174557.0-290426, ~1.7" but only 2.6 sigma, and its catalog position is ambiguous | none | possible weak X-ray match |
+| T2a 17:45:35.69 -29:02:47.3 | none | 3 sources within 6"; nearest 2.8" | none | crowded, no clear match |
+| **T2b 17:45:34.19 -29:03:36.8** | none | none | **GCCR060 at 1.1"**: 0.13 mJy at 5.5 GHz in 2019, <0.08 and <0.09 in 2014 | **best candidate**: compact, steep (MeerKAT alpha -1.14; ~-1.4 between 1.28 and 5.5 GHz, non-simultaneous) and **variable**, no X-ray counterpart |
+| T2c 17:45:23.02 -29:02:00.9 | none | 2CXO J174523.0-290159 at 1.7" | none | X-ray match (~7% chance coincidence) |
+| T3a 17:45:36.45 -29:05:43.3 | none | 2CXO J174536.4-290545 at 2.8" | none | likely image artifact anyway |
+| T3b 17:45:21.05 -28:54:44.2 | none | nearest 4.7" | none | no match |
+| T3c 17:46:03.12 -29:05:38.7 | none | nearest 5.2" | none | no match |
+
+Notes
+- No ATNF pulsar lies inside the 6' cutout apart from the magnetar. The nearest known GC pulsars
+  (J1745-2910, J1745-2912, J1746-2850, J1746-2849, J1746-2856) are 10-15' away.
+- Chance coincidence: ~3,500 CSC sources within 6' of Sgr A*, so ~10% of random positions have
+  one within 2". Expect ~1 false X-ray match among 7 candidates.
+- Zhao+2020 lists only variables and transients, so "no match" doesn't mean nothing is there.
+- Hyman et al. 2019 (ApJ 876, 20), 7 steep-spectrum candidates from 320 MHz VLA + 5.5 GHz:
+  C1742-2722, C1744-3121, C1745-2732, C1748-2827, C1750-2928, C1753-2853, C1753-2755.
+  All lie 0.9-1.8 deg from Sgr A*, far outside our 6' cutout: **no overlap**. Their GBT
+  follow-up at 1.5-6 GHz found no pulsations.
+- Zhao, Morris & Goss 2022 (arXiv:2202.05300), 64 hyper-compact sources (HCRs) at 33/44.6 GHz,
+  38 of them steep-spectrum: all within 13" of Sgr A*, while our nearest candidate is 2.5' away:
+  **no overlap**. Note: all 64 lie **inside the BL deep-pointing beam** (42" radius), where
+  MeerKAT's 4" beam blends everything into Sgr A* / Sgr A West. If the BL 8.2 ms candidate is
+  real, the steep-spectrum HCRs are the natural sources to test it against. Only VLA-class
+  resolution can separate them.
+
+### Extra catalogs (2026-11-30, via the CfA VizieR mirror; CDS Strasbourg offline)
+- **VLASS epoch 1, 3 GHz (Gordon+2021, J/ApJS/255/30):** no component within 10" of any
+  candidate. Not constraining: for these spectra the expected 3 GHz flux is ~0.06-0.4 mJy, below
+  what the Quick Look catalog reliably detects (~1 mJy), especially in the bright GC field.
+  Forced photometry on the VLASS images (several epochs) would be the real test.
+- **Lazio & Cordes 2008 (2LC, 1.4/5 GHz):** 6 sources within 10' of Sgr A*, all > 8 mJy, none
+  at our positions.
+- **Nord+2004 (330 MHz):** not available on the mirror; retry when CDS is back.
+- **Muno+2009 Chandra GC catalog:**
+  - T2c: CXOGC 174523.0-290159 at 1.4". Hard (2-8 keV only, ~60 net counts), so it's
+    absorbed, consistent with being at GC distance. Confirms the CSC match.
+  - T2a: CXOGC 174535.9-290246 at 2.9" (hard).
+  - T3a: CXOGC 174536.4-290545 at 2.4" (bright, 174 net hard counts).
+  - T1, T2b, T3b, T3c: none.
+- **Infrared (2MASS, VVV DR2):** the field is so crowded (~0.1 VVV stars per square arcsec)
+  that faint matches mean nothing. Notable:
+  - T3c: 2MASS 17460308-2905385 (Ks = 12.9) at 0.46". **Likely a radio star.**
+  - T3a: 2MASS star Ks = 9.8 at 2.7".
+  - T2b: only faint VVV stars (Ks >= 12.6), consistent with chance.
+- **SIMBAD:** mirror overloaded; not checked.
+
+### Updated ranking
+1. **T2b**: compact, steep, variable at 5.5 GHz, no X-ray, no bright IR star. Best candidate.
+2. **T2c**: compact, steep, hard absorbed X-ray source at 1.4" (two catalogs). Could be a
+   young/energetic pulsar *or* an accreting binary; X-ray spectrum/timing would tell.
+3. **T1**: steepest (alpha -2.5) but only 5.7 sigma; SIMBAD puts a candidate young stellar
+   object 0.7" away (2026-12-01), so probably YSO-related. Demoted.
+4. T3b: no counterparts, no spectral index.
+5. T2a: crowded X-ray field, ambiguous.
+6. Demoted: T3c (likely star), T3a (likely artifact next to a bright X-ray/IR source).
+
+### VLASS 3 GHz forced photometry (2026-11-30, scripts/vlass_forced_photometry.py)
+Quick Look images from CADC, tile T03t27, four epochs: VLASS1.1 (2018-02-15), 2.1 (2020-11-01),
+3.1 (2023-06-15), 4.1 (2026-02-03). Results in results/vlass_photometry.csv and vlass_stamps.png.
+- **No candidate detected in any epoch.** Local noise 0.5-2.5 mJy/beam, 4-18x the survey's
+  typical 0.14 mJy: the positions sit in sidelobe stripes from Sgr A that Quick Look imaging
+  doesn't clean.
+- The measurements are artifact-limited: T1 is ~-2 sigma in all four epochs, so S/N ~2 positives
+  (e.g. T2b 1.8 in 2020) are not meaningful either.
+- Expected T2b flux at 3 GHz ~0.36 mJy vs 3-sigma limits of ~2.5-5.5 mJy, so the alpha limits
+  (<= +1 to +3) are uninformative.
+- Only result: no candidate flared above ~3-5 mJy at 3 GHz between 2018 and 2026.
+- **Single Epoch images** (`--product se`) would be better cleaned, but as of 2026-11-30 CADC
+  has none for this tile (only Quick Look in all four epochs). Rerun with `--product se` if they
+  appear. Outputs then go to *_se files, leaving the Quick Look results untouched.
+
+### T2b size at 5.5 GHz (Zhao+2020 GCCR060, table note 41)
+Fitted size 0.50" +/- 0.20" x 0.20" +/- 0.15" (PA 134 +/- 30 deg) with a 0.6" x 0.25" beam,
+detected at ~13 sigma in one epoch. Only ~2.5 sigma "resolved", and size fits near the detection
+limit tend to come out too large, so this is weak. Scatter broadening for a GC source at 5.5 GHz
+is only ~0.04", so if the size is real (~4000 AU at 8 kpc) T2b is not a bare pulsar (it could
+still be a pulsar wind nebula). Deeper VLA data would settle it.
+
+### Could the candidates be background galaxies? (2026-12-01, scripts/false_positive_estimate.py)
+Method: 7,500 fake point sources injected into the real MeerKAT cutout and recovered with the
+unchanged pipeline (effective search area vs flux); galaxy sky density from FIRST (946,432
+sources over 10,575 deg^2 above ~1 mJy) and NVSS (~1.8 million over 33,884 deg^2, complete above
+~3 mJy), N(>S) = 89.5 (S/mJy)^-0.51 per deg^2; galaxy spectral indices ~-0.78 with a ~5%
+ultra-steep tail; measured-alpha errors from our own 111 detections.
+
+| Case | Galaxies detected as compact | ...passing steep cut (tier 1+2) | ...tier 1 |
+|---|---|---|---|
+| Baseline | 1.8 | 0.28 | 0.09 |
+| Pessimistic (alpha errors x2, 1.5x galaxy density, all compact) | 3.3 | 0.68 | 0.10 |
+| **Observed** | | **4** | **1** |
+
+- Background galaxies explain only ~0.3-0.7 of the 4 steep compact sources: roughly a 7-17%
+  chance that any one of them, T2b included, is a background galaxy.
+- So most of the steep compact sources are Galactic, or are steep-looking because of
+  spectral-index systematics near bright diffuse emission (the 8" alpha map mixes in
+  surrounding emission). "Galactic" does not mean pulsar: knots in nonthermal filaments and
+  other compact Galactic synchrotron sources remain possible.
+- T2b's steepness has independent support (MeerKAT in-band alpha -1.14 +/- 0.11, and ~-1.4
+  between MeerKAT 1.28 GHz and VLA 5.5 GHz), so it is less likely to be a measurement artifact.
+
+### Environment: on a filament or isolated? (2026-12-01, scripts/inspect_environment.py)
+Method (revised the same day; the first version was biased toward "line-like" because it
+took the strongest ridge pixel within ~3" and never removed the candidate itself):
+1. Fit and subtract a beam-shaped point source at the candidate.
+2. On the residual image, compute a Hessian ridge (filament) map at 3", 6" and 12" scales,
+   in units of its own robust scatter, keeping only line-like structure.
+3. Measure: a ridge through the position (within 4"), the distance to the nearest ridge
+   >= 4 sigma, and whether a filament points at the position from a consistent direction
+   across rings 8-50" but fades out before reaching it ("aligned").
+4. Calibrate every number against random positions in the same image (300 for distances,
+   400 for alignment), so each result comes with a chance rate.
+Validated on synthetic fields (tests/test_filament.py): isolated point -> ISOLATED, point on
+a filament -> ON, point just past a filament end -> NEXT TO, filament stopping ~15" short ->
+ALIGNED (all pass). Close-ups: results/env_<label>.png.
+
+| Candidate | Verdict | Detail |
+|---|---|---|
+| **T2b** | **ISOLATED** | No line-like structure above 1.5 sigma within 25" in any direction. Nearest real filaments ~30" (SSW) and ~40" (E), ~1-1.5 pc in projection. |
+| T2c | aligned, **not significant** | A filament at PA ~125-134 deg (south-east) points at it, strongest 35-50" away (6.5 sigma) and fading below detection ~12-18" from T2c. But 32% of random spots in this image show the same pattern, so the alignment is not evidence of a physical link. |
+| T1 | aligned, not significant | Filament from the west fading ~35" away; 35% chance rate. |
+| T3b | ISOLATED | No ridge within 40". |
+
+Takeaways:
+- **T2b is genuinely isolated**: it is not a knot in a filament. That supports a discrete
+  compact object.
+- **T2c's "tail" is not established.** The Galactic Center is so full of filaments that a third of
+  random positions have one pointing at them, and this filament gets brighter *away* from T2c,
+  while pulsar-wind-nebula tails are usually brightest near the head. My earlier "T2c sits at
+  the tip of a filament" was an over-reading of the picture.
+
+Orientation note: the cutout has CDELT1 < 0, so image x increases to the **west**; in the
+env_*.png panels negative x is east.
+
+### T2c X-ray counterpart in detail (2026-12-01, CSC 2.1.1 via HEASARC, all columns)
+2CXO J174523.0-290159, covered by 69 ACIS observations (1.93 Ms total).
+- **Steady:** no variability flagged within or between observations (var_flag = F). Accreting
+  binaries and cataclysmic variables usually flicker; pulsars/PWNe are steady. (Faint source,
+  so a modest test.)
+- **Very hard / heavily absorbed:** essentially no photons below ~2 keV (hardness HM = 0.999,
+  HS = 0.94), so the column density is large (> ~5e22 cm^-2): at or beyond the GC, not a nearby
+  foreground star.
+- **Point-like** (extent_flag = F). Too faint (~100-200 counts) to resolve a small nebula, so
+  this neither supports nor excludes a PWN.
+- **Flux:** ~1.9e-15 erg/cm^2/s at 2-7 keV (absorbed). At 8 kpc, L_X ~ 1-4e31 erg/s.
+- **Radio is far too bright for a star or CV:** S(1.28 GHz) / F_X gives L_X / L_nu(radio) ~ 1e11 Hz,
+  whereas coronal stars follow the Guedel-Benz relation L_X / L_nu ~ 10^15.5 Hz. The ratio is
+  distance-independent, so the radio source is ~10^4 times too radio-loud to be a star, and
+  cataclysmic variables / quiescent X-ray binaries are similarly radio-faint. The radio
+  emission is non-thermal from something else: consistent with a PWN (or a chance alignment
+  of an unrelated X-ray source with a radio knot; ~10% chance within 2").
+- **Geometry (downgraded):** the X-ray source is 1.9" from the MeerKAT radio peak at PA 338 deg,
+  roughly opposite the south-east filament (PA ~125-134 deg). That would fit a bow-shock nebula,
+  but the filament association itself is not significant (see Environment: 32% chance), the
+  filament brightens away from T2c rather than toward it, and the offset is only ~2-3 sigma.
+  So the geometry is no longer counted as evidence.
+- Verdict: T2c is a **compact non-thermal radio source with a steady, hard, absorbed X-ray
+  counterpart** that is far too radio-loud for a star or accreting binary. A pulsar or a compact
+  pulsar wind nebula is one natural explanation, but the PWN "head-tail" picture is not
+  supported. Tests that would settle it: high-resolution radio imaging (VLA A-config) for its
+  size and shape, radio polarization, an X-ray spectrum, and a pulsation search.
+
+### CDS catalogs via mirrors (2026-12-01; CDS Strasbourg still offline after a security incident)
+**SIMBAD** (IDIA South Africa mirror, 10" radius):
+| Cand. | Nearest SIMBAD objects | Verdict |
+|---|---|---|
+| **T2b** | nothing within 7.6"; at 7.6-9.5": two long-period variable stars and an X-ray source | **no counterpart** |
+| T2c | CXOGC J174522.9-290158 at 3.0" (the Muno X-ray source already discussed), CXOU J174523.1-290205 at 4.5" | nothing new |
+| **T1** | **SSTGC 573348, a candidate young stellar object (Spitzer GC survey, Yusef-Zadeh+2009) at 0.7"** | **demote**: likely a YSO-related source (matches the faint VVV star at 0.5") |
+| T2a | X-ray sources at 3.1" and 3.4"; a maser in the 20 km/s molecular cloud at 5.4" | star-forming environment, caution |
+| T3a | X-ray at 2.7"; dense cores and an H2O maser at 4.6-9" | star-forming region; already demoted |
+| T3b | X-ray at 5.5" | no counterpart |
+| T3c | variable star at 6.9" | not associated (but 2MASS star at 0.46", see above) |
+
+**Nord+2004 330 MHz VLA survey** (J/AJ/128/1646; via HEASARC "gcps" and the IDIA VizieR mirror):
+- Only 2 compact sources within 15' of Sgr A*, neither near our candidates. At 330 MHz the Sgr A
+  complex swamps faint sources here; T2b's spectrum predicts ~4-6 mJy at 330 MHz, below the
+  survey's ~8 mJy (5 sigma) limit even away from the centre, so non-detection is expected.
+- None of their 30 pulsar candidates lies within our region; all are >= 20 mJy at 330 MHz and
+  0.4-1.8 deg from Sgr A*. **T2b is not a previously listed candidate.**
+
+### Quick look-ups (2026-12-01)
+- **Gaia DR3:** nearest star is 3.1" from T2b's VLA position (GCCR060, ~0.05" accuracy):
+  4057480107320070656, G = 19.1, parallax 0.94 +/- 0.31 mas (a foreground star ~1 kpc away).
+  Not T2b's counterpart; ~20 Gaia stars lie within 30", so a 3" neighbour is common.
+- **ASKAP circular polarization (RACS):** not constraining. At ~1.5 mJy at 888 MHz and RACS
+  noise ~0.25 mJy, T2b would need > ~50% circular polarization to show up (pulsars typically
+  ~8-10%). The Pritchard+2021 catalogue isn't on the available VizieR mirror anyway.
+
+### Parkes search-mode data covering T2b (CSIRO Data Access Portal, ATNF Pulsar Observation Search)
+Cone search 7' around T2b's VLA position, search-mode only: **1,030 public files** (plus a few
+embargoed 2026 files). Best options:
+| Pointing | Offset from T2b | Project / receiver | Date | Size | Notes |
+|---|---|---|---|---|---|
+| **Gm1260-0727** (17:45:36.22 -29:04:53.8) | **1.4'** | P991, UWL 0.7-4.0 GHz, Medusa | 2019-03-21 | 82 files x 12.3 GB = **~1.0 TB** | 80 min (4800 s); each file = 59 s of the full band; 53,248 x 0.0625 MHz channels, 64 us, 2-bit, 1 pol |
+| GC_A00 (Sgr A*) | 3.4' | PX600 (looks like Breakthrough Listen at Parkes), UWL, Medusa | 2020-04-10..30 | 189 files, ~2.3 TB | 9 sessions; T2b's beam gain falls from ~0.85 at 1.4 GHz to ~0.3 at 4 GHz |
+| Gm0420-0727, Gm0840-0000 | 3.7-4.3' | P991, UWL | 2019-03 | ~0.5-1 TB each | |
+| GC, J1745-2900 (Sgr A* / magnetar) | 3.4' | P869, P626, P456..., 10/50cm, MARS 8.5 GHz, PDFB3/4 | 2013-2014 | small (GBs) | 512 channels |
+Files are split in **time**, not frequency, so a partial download = shorter integration, not a
+band subset. Processing needs PRESTO (or similar) under Linux/WSL.
+
+Sensitivity sketch for Gm1260-0727 (80 min, ~3.3 GHz bandwidth, Tsys ~50 K): ~30-40 uJy for a
+pulsar with a 5% duty cycle and no smearing. T2b is ~0.5 mJy at 2.4 GHz, so an **unscattered**
+pulsar would be detected at high S/N.
+
+**Implication:** the region has already been searched blindly (HTRU-S LowLat at 1.4 GHz, including
+a 2024 FFA reprocessing within 1 deg of the GC; and presumably P991 / PX600 by their own teams).
+A 1 mJy, unscattered, slowly spinning foreground pulsar at T2b would very likely have been found
+already. So if T2b is a pulsar, it is more likely **scattered (i.e. at the GC), a binary
+millisecond pulsar (acceleration), or intermittent**. A targeted search should therefore focus on the
+upper half of the UWL band (less scattering), acceleration searches, and DMs up to ~3000.
+
+### Bottom line of the cross-match
+None of the 7 MeerKAT candidates is a known pulsar or a previously published pulsar candidate.
+T2b is the strongest: compact, steep, variable at 5.5 GHz (Zhao+2020 GCCR060), no X-ray source,
+and inside the BL 8' bulge.
+
+## Next steps
+1. Cross-match the 7 positions with ATNF pulsars, Chandra GC point sources and earlier VLA
+   compact-source lists.
+2. Check archival VLA data for circular polarization or variability at these positions.
+3. Two tier-2 candidates fall inside the BL 8' bulge. If the authors share data, the BL short
+   pointings whose 1.4' beams cover them could be re-searched with a lower threshold, since a
+   targeted position needs far fewer trials than a blind search.

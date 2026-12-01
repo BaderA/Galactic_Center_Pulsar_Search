@@ -1,0 +1,13 @@
+# Large raw data (Parkes downloads) - never commit
+pulsar_data/
+
+# Python environment / caches
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# IDE
+.idea/
+.vscode/
