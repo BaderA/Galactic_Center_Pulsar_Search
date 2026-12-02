@@ -48,3 +48,59 @@ def test_dry_run():
         assert r.returncode == 0, r.stdout + r.stderr
         assert "prepsubband" in r.stdout and "rfifind" in r.stdout
         print(r.stdout[:1500])
+
+
+def test_zap_bands():
+    bands = ps.parse_bands("2400-2483,3500-3510")
+    assert bands == [(2400.0, 2483.0), (3500.0, 3510.0)]
+    z = ps.zap_channels(FCH1, FOFF, 1280, bands)
+    f = [FCH1 + FOFF * i for i in z]
+    assert z and all(2400 <= x <= 2483 or 3500 <= x <= 3510 for x in f)
+    assert len([x for x in f if 2400 <= x <= 2483]) == 51
+    assert ps.parse_bands("") == []
+
+
+def test_trim_zap():
+    with tempfile.TemporaryDirectory() as t:
+        src, dst = os.path.join(t, "a.fil"), os.path.join(t, "b.fil")
+        d = make(src)
+        ps.trim_copy(src, dst, 1280, zap=[5, 6, 900])
+        _, x = open_data(dst)
+        x = np.asarray(x)
+        assert (x[:, [5, 6, 900]] == 128).all()
+        keep = [i for i in range(1280) if i not in (5, 6, 900)]
+        assert np.array_equal(x[:, keep], d[:, keep].astype(np.uint8))
+
+
+def test_injection_check(tmp_path):
+    import json
+    import inject_pulsar as ip
+    truth = tmp_path / "t.truth.json"
+    json.dump({"pulsars": [{"period": 0.0052931, "dm": 1750.0, "duty": .05, "snr": 15, "amp": .1},
+                           {"period": 0.1371, "dm": 1700.0, "duty": .03, "snr": 15, "amp": .1},
+                           {"period": 1.2345, "dm": 2200.0, "duty": .02, "snr": 15, "amp": .1}]},
+              open(truth, "w"))
+    cands = tmp_path / "c.txt"
+    cands.write_text("# header\n"
+                     "   1   12.0      5.29315  1745.0  8  0.0 30  f:1\n"      # found
+                     "   2    9.0     68.55000  1690.0  4  0.0 20  f:2\n"      # 1/2 harmonic
+                     "   3    8.0   1234.50000   300.0  2  0.0  5  f:3\n")     # wrong DM
+    assert ip.check(str(truth), str(cands)) == 1
+
+
+def test_flux_limit_behaviour():
+    import flux_limit as fl
+    base = dict(duty=0.05, tsys=30.0)
+    fg = fl.smin_mjy(100, dm=500, tau1_s=0.0, **base)
+    assert 0.01 < fg < 0.06                                   # tens of uJy, as in the sensitivity sketch
+    assert fl.smin_mjy(100, dm=500, tau1_s=0.0, duty=0.05, tsys=60.0) > 1.9 * fg   # scales with Tsys
+    assert fl.smin_mjy(5, dm=1800, tau1_s=1.3, **base) == float("inf")             # scattered away
+    assert fl.smin_mjy(20, dm=1800, tau1_s=1.3, **base) > fl.smin_mjy(20, dm=1800, tau1_s=0.1, **base)
+
+
+def test_ffa_grouping():
+    import ffa_search as f
+    pk = [{"p": 1.2345, "snr": 12, "w": 5, "dm": 2200}, {"p": 1.23451, "snr": 10, "w": 5, "dm": 2205},
+          {"p": 3.0, "snr": 8, "w": 3, "dm": 100}]
+    g = f.group(pk, 411.0)
+    assert len(g) == 2 and g[0]["hits"] == 2 and g[0]["dm"] == 2200

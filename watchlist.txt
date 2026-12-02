@@ -1,0 +1,4 @@
+# Candidates to re-fold in the full 80 min (presto_search.py ... --watchlist watchlist.txt)
+# period_ms     DM      label                      (from the 9.8-min search, 2026-12-01)
+4.1418786       1839    w1_4.142ms_DM1839          # sigma 7.6, fold chi2 5.3, GC DM
+1.67088044      745.2   w2_1.671ms_DM745           # sigma 7.1, fold chi2 7.7, probably noise

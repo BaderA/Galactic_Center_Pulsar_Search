@@ -44,6 +44,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+import numpy as np  # noqa: E402
+
 from pulsar_search.filterbank import read_header, open_data  # noqa: E402
 
 KDM_MS = 4.148808e6  # dispersion constant, ms MHz^2 / (pc cm^-3)
@@ -68,7 +70,8 @@ def channel_plan(fch1: float, foff: float, nchans: int, fmin: float, nsub: int) 
 
 
 def dm_plan(lodm: float, hidm: float, dt_ms: float, flo: float, fhi: float, chbw: float,
-            nsub: int, nchan: int, maxds: int = 16, max_per_call: int = 500) -> list[dict]:
+            nsub: int, nchan: int, maxds: int = 16, max_per_call: int = 500,
+            fsmear: float | None = None) -> list[dict]:
     """Dedispersion plan in the spirit of PRESTO's DDplan.py.
 
     - downsample (ds) once the in-channel smearing at the lowest frequency exceeds 2x the
@@ -79,7 +82,12 @@ def dm_plan(lodm: float, hidm: float, dt_ms: float, flo: float, fhi: float, chbw
     Returns a list of calls: {lodm, step, numdms, ds}.
     """
     band = KDM_MS * (flo ** -2 - fhi ** -2)          # ms of delay across band per unit DM
-    chan = 2 * KDM_MS * chbw / flo ** 3               # ms of smearing in one channel per unit DM
+    # In-channel smearing sets how far we can downsample. It is evaluated at `fsmear`
+    # (default: band centre), not the bottom of the band: the top of the band smears far
+    # less, and downsampling to the bottom-of-band smearing throws away exactly the
+    # high-frequency resolution that fast pulsars at high DM need.
+    fs = fsmear or 0.5 * (flo + fhi)
+    chan = 2 * KDM_MS * chbw / fs ** 3                # ms of smearing in one channel per unit DM
     sub = 2 * KDM_MS * (chbw * nchan / nsub) / flo ** 3  # same for one subband
     calls, dm, ds = [], lodm, 1
     while dm < hidm - 1e-9:
@@ -134,8 +142,22 @@ def choose_n(n: int) -> int:
         return best
 
 
-def trim_copy(src: str, dst: str, keep: int, chunk_rows: int = 1 << 16) -> None:
-    """Copy the first `keep` channels (highest frequencies) of a SIGPROC file."""
+def zap_channels(fch1: float, foff: float, keep: int, bands: list[tuple[float, float]]) -> list[int]:
+    """Indices of kept channels whose centre lies inside any (lo, hi) MHz band."""
+    return [i for i in range(keep) for lo, hi in bands if lo <= fch1 + foff * i <= hi]
+
+
+def parse_bands(text: str) -> list[tuple[float, float]]:
+    out = []
+    for part in filter(None, text.split(",")):
+        lo, hi = (float(x) for x in part.split("-"))
+        out.append((min(lo, hi), max(lo, hi)))
+    return out
+
+
+def trim_copy(src: str, dst: str, keep: int, chunk_rows: int = 1 << 16, zap: list[int] | None = None) -> None:
+    """Copy the first `keep` channels (highest frequencies) of a SIGPROC file.
+    Channels in `zap` are replaced by the mid level (128) so they carry no signal."""
     hdr, data = open_data(src)
     with open(src, "rb") as fh:
         raw_hdr = fh.read(read_header(src)[1])
@@ -147,7 +169,10 @@ def trim_copy(src: str, dst: str, keep: int, chunk_rows: int = 1 << 16) -> None:
         out.write(raw_hdr)
         n = data.shape[0]
         for s in range(0, n, chunk_rows):
-            out.write(data[s:s + chunk_rows, :keep].tobytes())
+            block = np.array(data[s:s + chunk_rows, :keep])
+            if zap:
+                block[:, zap] = 128
+            out.write(block.tobytes())
             if (s // chunk_rows) % 50 == 0:
                 log(f"    trim {100 * s / n:5.1f}%")
     os.replace(tmp, dst)
@@ -185,6 +210,9 @@ def main() -> int:
     ap.add_argument("fil")
     ap.add_argument("--fmin", type=float, default=2000.0)
     ap.add_argument("--nsub", type=int, default=128)
+    ap.add_argument("--zap", default="2400-2483",
+                    help="MHz ranges to blank, e.g. '2400-2483,3500-3520' ('' = none). "
+                         "Default: the 2.4 GHz Wi-Fi/microwave band")
     ap.add_argument("--lodm", type=float, default=0.0)
     ap.add_argument("--hidm", type=float, default=3000.0)
     ap.add_argument("--zmax", type=int, default=0)
@@ -198,6 +226,9 @@ def main() -> int:
     ap.add_argument("--work", default=os.path.expanduser("~/presto_work"))
     ap.add_argument("--out", default=os.path.join(ROOT, "results", "presto"))
     ap.add_argument("--fold-known", nargs=2, type=float, metavar=("PERIOD_S", "DM"))
+    ap.add_argument("--watchlist", metavar="FILE",
+                    help="re-fold candidates listed in FILE (lines: period_ms DM [label]) with a "
+                         "full DM/period/p-dot search, then stop")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
@@ -223,18 +254,21 @@ def main() -> int:
     log(f"input: {hdr['nchans']} ch, {hdr['tsamp'] * 1e6:.0f} us, {nsamp * hdr['tsamp'] / 60:.1f} min")
     log(f"keeping {keep} channels, {flo:.0f}-{hdr['fch1']:.0f} MHz "
         f"({keep * nsamp / 1e9:.1f} GB on the Linux disk)")
-    src_mtime = os.path.getmtime(args.fil)
+    zap = zap_channels(hdr["fch1"], hdr["foff"], keep, parse_bands(args.zap))
+    if zap:
+        log(f"blanking {len(zap)} channels in {args.zap} MHz")
+    trim_key = [os.path.getmtime(args.fil), args.fmin, args.zap]
     if args.dry_run:
         pass
-    elif os.path.exists(trimmed) and state.get("trim_src_mtime") == src_mtime:
+    elif os.path.exists(trimmed) and state.get("trim_key") == trim_key:
         log("trim: already done")
     else:
         free = shutil.disk_usage(args.work).free
         if free < keep * nsamp * 1.3:
             sys.exit(f"not enough space in {args.work}: need ~{keep * nsamp * 1.3 / 1e9:.0f} GB")
         log("trim: copying upper band ...")
-        trim_copy(args.fil, trimmed, keep)
-        state = {"done": [], "trim_src_mtime": src_mtime}
+        trim_copy(args.fil, trimmed, keep, zap=zap)
+        state = {"done": [], "trim_key": trim_key}
         if os.path.exists(mask):
             os.remove(mask)
         shutil.rmtree(cand_dir, ignore_errors=True)
@@ -257,16 +291,50 @@ def main() -> int:
         p, dm = args.fold_known
         outbase = os.path.join(args.out, f"known_P{p:.4f}_DM{dm:.0f}")
         log(f"folding known P={p} s DM={dm} ...")
-        run(["prepfold", "-noxwin", "-topo", "-nsub", str(args.nsub), "-npart", "64",
-             "-n", "128", "-p", str(p), "-dm", str(dm), "-mask", mask, "-o", outbase, trimmed],
+        # DM is known, so don't let prepfold wander to DM 0 (interference) or to a wild p-dot;
+        # only the period is refined. Sub-integrations must be several periods long.
+        T = nsamp * hdr["tsamp"]
+        run(["prepfold", "-noxwin", "-topo", "-nsub", str(args.nsub), "-npart", str(npart_for(T, p)),
+             "-n", "128", "-p", str(p), "-dm", str(dm), "-nodmsearch", "-nopdsearch",
+             "-mask", mask, "-o", outbase, trimmed],
             cwd=args.work, dry=args.dry_run, quiet=False)
         if not args.dry_run:
             save_png(outbase)
         return 0
 
+    if args.watchlist:
+        T = nsamp * hdr["tsamp"]
+        for line in open(args.watchlist):
+            parts = line.split("#")[0].split()
+            if len(parts) < 2:
+                continue
+            p_s, dm = float(parts[0]) / 1e3, float(parts[1])
+            label = parts[2] if len(parts) > 2 else f"P{parts[0]}ms_DM{parts[1]}"
+            outbase = os.path.join(args.out, f"watch_{label}")
+            log(f"re-folding {label}: P = {p_s * 1e3:.6f} ms, DM {dm} ...")
+            cmd = ["prepfold", "-noxwin", "-topo", "-nsub", str(args.nsub), "-npart", str(npart_for(T, p_s)),
+                   "-p", f"{p_s:.12f}", "-dm", f"{dm}", "-mask", mask, "-o", outbase]
+            if p_s > 0.5:
+                cmd.insert(1, "-slow")
+            run(cmd + [trimmed], cwd=args.work, dry=args.dry_run)
+            if not args.dry_run:
+                save_png(outbase)
+                for bp in glob.glob(outbase + "*.bestprof"):
+                    vals = {k.strip("# ").strip(): v.strip() for k, v in
+                            (ln.split("=", 1) for ln in open(bp) if ln.startswith("#") and "=" in ln)}
+                    log(f"    chi2 {vals.get('Reduced chi-sqr')}  DM {vals.get('Best DM')}  "
+                        f"P {vals.get('P_topo (ms)')} ms  {vals.get('Prob(Noise)', '')}")
+        return 0
+
     # 3. search --------------------------------------------------------------------------
     plan = dm_plan(args.lodm, args.hidm, hdr["tsamp"] * 1e3, flo, hdr["fch1"], abs(hdr["foff"]),
                    args.nsub, keep, max_per_call=args.max_per_call)
+    plan_key = [batch_id(c) for c in plan]
+    if state.get("plan_key") != plan_key:            # plan changed: old candidates don't belong
+        state["done"], state["plan_key"] = [], plan_key
+        shutil.rmtree(cand_dir, ignore_errors=True)
+        if not args.dry_run:
+            json.dump(state, open(state_path, "w"))
     ntrial = sum(c["numdms"] for c in plan)
     log(f"plan: {ntrial} DM trials in {len(plan)} batches "
         f"(DM {args.lodm:g}-{args.hidm:g}, zmax {args.zmax}, {args.workers} workers)")
@@ -327,7 +395,8 @@ def main() -> int:
         outbase = os.path.join(args.out, f"fold_{tag}_{i + 1:03d}_P{c.p * 1e3:.3f}ms_DM{c.DM:.1f}")
         if os.path.exists(outbase + ".png"):
             return
-        cmd = ["prepfold", "-noxwin", "-topo", "-nsub", str(args.nsub), "-npart", "64",
+        cmd = ["prepfold", "-noxwin", "-topo", "-nsub", str(args.nsub),
+               "-npart", str(npart_for(nsamp * hdr["tsamp"], c.p)),
                "-dm", f"{c.DM:.2f}", "-accelcand", str(c.candnum),
                "-accelfile", c.filename + ".cand", "-mask", mask, "-o", outbase]
         if c.p > 0.5:
@@ -343,6 +412,11 @@ def main() -> int:
                 log(f"    fold failed: {str(e).splitlines()[0]}")
     log(f"done. Results in {args.out}")
     return 0
+
+
+def npart_for(T: float, period: float) -> int:
+    """Sub-integrations of at least ~4 pulse periods, between 8 and 64 of them."""
+    return max(8, min(64, int(T / (4 * period))))
 
 
 def batch_id(c: dict) -> str:
@@ -398,6 +472,10 @@ def save_png(outbase: str) -> None:
         chi2 = p.calc_redchi2()
         tvp = p.profs.sum(1)          # (npart, nbin)
         fvp = p.profs.sum(0)          # (nsub, nbin)
+        # remove each row's baseline and scale by its spread, as prepfold's own plot does,
+        # so slow level changes don't swamp the pulse
+        tvp = (tvp - tvp.mean(1, keepdims=True)) / (tvp.std(1, keepdims=True) + 1e-12)
+        fvp = (fvp - fvp.mean(1, keepdims=True)) / (fvp.std(1, keepdims=True) + 1e-12)
         fig, ax = plt.subplots(1, 3, figsize=(13, 4.2))
         x = np.arange(2 * prof.size) / prof.size
         ax[0].plot(x, np.tile(prof, 2), lw=1.5)

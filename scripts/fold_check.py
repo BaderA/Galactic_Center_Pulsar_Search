@@ -90,6 +90,8 @@ def main():
     ap.add_argument("--fmin", type=float, default=0.0)
     ap.add_argument("--fmax", type=float, default=1e9)
     ap.add_argument("--no-plot", action="store_true")
+    ap.add_argument("--ncontrol", type=int, default=40,
+                    help="control folds at unrelated periods to calibrate the S/N (0 = off)")
     a = ap.parse_args()
 
     hdr, data = open_data(a.fil)
@@ -106,11 +108,35 @@ def main():
         if best is None or snr > best[0]:
             best = (snr, p, w, prof)
     snr, p, w, prof = best
+
+    # Calibration: the same search at unrelated periods. Slow baseline drifts and
+    # interference make the formal S/N too high, especially for periods of seconds,
+    # so the candidate is judged against what wrong periods give on the same data.
+    ctrl = []
+    if a.ncontrol > 0:
+        rng = np.random.default_rng(12345)
+        bad = [1, 2, 0.5, 1.5, 2 / 3, 4 / 3, 0.75, 3, 1 / 3]
+        frac = a.dp / a.period if a.dp > 0 else 0.0
+        while len(ctrl) < a.ncontrol:
+            pc = a.period * math.exp(rng.uniform(math.log(0.6), math.log(1.6)))
+            if any(abs(pc / a.period - r) < 0.03 * r for r in bad):
+                continue
+            trials = np.linspace(pc * (1 - frac), pc * (1 + frac), periods.size) if frac else [pc]
+            ctrl.append(max(profile_snr(*fold(ts, hdr["tsamp"], q, a.nbins), sig)[0] for q in trials))
+        ctrl = np.array(ctrl)
     # trials penalty: what S/N would pure noise reach with this many periods?
     print(f"data {data.shape[0] * hdr['tsamp'] / 60:.1f} min, {data.shape[1]} channels, "
           f"band used {max(a.fmin, hdr['fch1'] + hdr['foff'] * (data.shape[1] - 1)):.0f}-"
           f"{min(a.fmax, hdr['fch1']):.0f} MHz")
     print(f"best: P = {p:.6f} s at DM {a.dm}: S/N = {snr:.1f} (boxcar {w}/{a.nbins} bins) over {periods.size} trials")
+    if len(ctrl):
+        nabove = int((ctrl >= snr).sum())
+        z = (snr - ctrl.mean()) / max(ctrl.std(), 1e-9)
+        print(f"controls ({len(ctrl)} unrelated periods, same search): S/N median {np.median(ctrl):.1f}, "
+              f"90% {np.percentile(ctrl, 90):.1f}, max {ctrl.max():.1f}")
+        print(f"calibrated: {nabove}/{len(ctrl)} controls reach this S/N; "
+              f"{z:+.1f} sigma above the controls -> "
+              + ("NOT significant" if nabove > 0 or z < 5 else "stands out, worth a closer look"))
     if not a.no_plot:
         import matplotlib
         matplotlib.use("Agg")

@@ -11,3 +11,11 @@ __pycache__/
 # IDE
 .idea/
 .vscode/
+
+# PRESTO data products derived from the Parkes data (large, regenerable)
+results/presto*/**/*.pfd
+results/presto*/**/*.ps
+results/presto*/**/*.mask
+results/presto*/**/*.stats
+results/presto*/**/*.inf
+*.log

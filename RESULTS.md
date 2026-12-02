@@ -249,6 +249,69 @@ already. So if T2b is a pulsar, it is more likely **scattered (i.e. at the GC), 
 millisecond pulsar (acceleration), or intermittent**. A targeted search should therefore focus on the
 upper half of the UWL band (less scattering), acceleration searches, and DMs up to ~3000.
 
+### Parkes pipeline: test run and validation (2026-12-01, first 7-10 of 82 files)
+Reduction (`scripts/parkes_stream_reduce.py`): 53,248 x 0.0625 MHz, 64 us, 2-bit -> 2048 x 1.625 MHz,
+256 us, 8-bit. Layout check strongly prefers the standard PSRFITS byte order (0.88 vs 0.27);
+~0.3% of samples clipped (interference spikes); files join with no gaps; ~3 min per 12 GB file.
+Download speed 13-30 MB/s with 3 connections; one ~30 min stall (likely the PC sleeping).
+
+PRESTO search (`scripts/presto_search.py`, WSL): upper band only (1953-4031 MHz, 1280 channels),
+2400-2483 MHz blanked (Wi-Fi/microwave band produced a fake DM-1833 candidate), rfifind mask,
+DM 0-3000, FFT search with red-noise removal, zmax 0, sift, prepfold.
+- **Rehearsal on 6.9 min of data:** all strong candidates are terrestrial (exact 200 Hz and
+  10000/1024 Hz clock signals, DM ~0 signals, one narrowband 2.45 GHz signal). Nothing real.
+- **Magnetar SGR J1745-2900 (P ~3.766 s, DM 1778, ~4' off the pointing): not detected** in 6.9 min.
+  The numpy fold gave S/N 18.1, but folds at wrong DMs/periods gave 13.6-24.6, so that is the
+  noise floor of that statistic for 3-5 s periods. `fold_check.py` now calibrates against 40
+  control folds by default.
+- **Injection test** (`scripts/inject_pulsar.py`, six fake pulsars, ideal folded S/N 15 each, 6.9 min):
+
+| Planted | First plan (downsampling set by bottom-of-band smearing) | Fixed plan (band-centre smearing) |
+|---|---|---|
+| 8.1 ms, DM 300 | found, sigma 9.7 | found, sigma 13.2 |
+| 137 ms, DM 1700 | found, sigma 11.3 | found, sigma 11.7 |
+| 23.8 ms, DM 1800 | found, sigma 6.8 | found, sigma 10.9 |
+| 5.3 ms, DM 1750 | missed | **found, sigma 7.5** |
+| 1.7 ms, DM 1780 | missed | missed (in-channel smearing ~0.9 ms at 3 GHz vs a 0.17 ms pulse) |
+| 1.23 s, DM 2200 | missed | missed (slow periods suppressed by red-noise removal; needs an FFA search) |
+
+  Recovered PRESTO sigma is ~50-90% of the ideal S/N, so a pulsar needs an ideal folded S/N of
+  roughly 10-12 to clear the sigma-6 folding threshold. The fixed plan has 5,850 DM trials and took
+  30 min for 6.9 min of data (estimate ~6 h for the full 80 min).
+- **Known blind spots of this search:** MSPs with P < ~3 ms at DM ~1800 (channel width; would need
+  re-reduction with narrower channels in the upper band) and periods > ~1 s (needs an FFA pass).
+
+- **Real search on the first 10 files (9.8 min, fixed plan, 2026-12-01):** 533 sifted candidates,
+  top 30 folded. Strongest are terrestrial again (exactly 200 Hz; 1906 Hz; a DM-0 signal at 40.76 ms).
+  No convincing pulsar. Two weak candidates go on a **watch list** to re-fold in the full 80 min,
+  where a real pulsar's S/N should grow about 2.8x (sqrt of 8x the time):
+  - **4.14188 ms, DM ~1839** (search sigma 7.6; fold chi2 5.3, 5.2 sigma before trials; DM curve peaks
+    cleanly; fitted p-dot -6e-10 would need ~45 m/s^2 of acceleration; no clear stripe in
+    phase-vs-frequency). DM is in the Galactic Center range, so worth checking.
+  - **1.67088 ms, DM ~745** (search sigma 7.1; fold chi2 7.7 with only 7 profile bins, 4.4 sigma;
+    patchy in time and frequency). Probably noise.
+  With ~5,850 DMs x ~10^6 frequencies searched, several sigma-7 noise candidates are expected.
+
+- **Sensitivity at T2b** (`scripts/flux_limit.py`, plot `results/flux_limit_T2b.png`): radiometer
+  equation channel by channel over 1953-4031 MHz (2.4 GHz band blanked, 15% assumed masked), T2b
+  1.4' off the pointing, 80 min, 2 pols, G ~0.7 K/Jy, duty 5%, ideal S/N 11 (from the injection
+  test), T2b-like spectrum (alpha -1.14). UWL Tsys is ~22 K over ~60% of the band (Hobbs et al.
+  2020); the Sgr A complex in the beam adds an uncertain amount, so 30 K and 80 K are shown.
+  Minimum detectable pulsed flux at 3 GHz, vs **T2b's expected ~360 uJy**:
+
+| Period | Foreground (DM 500, no scattering) | GC, weak scattering (0.1 s at 1 GHz) | GC, magnetar-like (1.3 s at 1 GHz) |
+|---|---|---|---|
+| 2 ms | 67-180 uJy | 420-1100 uJy | washed out |
+| 10 ms | 33-90 | 70-190 | washed out |
+| 50 ms | 28-75 | 36-96 | 120-320 |
+| 500 ms | 28-74 | 28-75 | 37-99 |
+
+  So the full 80 min can rule out T2b as a pulsar (if most of its flux is pulsed) for nearly
+  every case **except** fast MSPs behind Galactic Center scattering, P < ~50 ms with magnetar-like
+  scattering, and binaries with strong acceleration (zmax 0 pass). Slow periods (> 0.5 s) rely
+  on the FFA pass (`scripts/ffa_search.py`). Pulsars with low pulsed fractions or intermittent
+  emission would also escape.
+
 ### Bottom line of the cross-match
 None of the 7 MeerKAT candidates is a known pulsar or a previously published pulsar candidate.
 T2b is the strongest: compact, steep, variable at 5.5 GHz (Zhao+2020 GCCR060), no X-ray source,
