@@ -226,6 +226,21 @@ env_*.png panels negative x is east.
   noise ~0.25 mJy, T2b would need > ~50% circular polarization to show up (pulsars typically
   ~8-10%). The Pritchard+2021 catalogue isn't on the available VizieR mirror anyway.
 
+### Deep X-ray limit at T2b (Chandra, Zhu, Li & Morris 2018; 2026-12-03)
+The ultradeep catalogue (~4.5 Ms of Chandra data, inner 500" of the Galactic Center; T2b is 204"
+from Sgr A*, inside the inner 250" where sensitivity is best) reaches an intrinsic 2-10 keV
+luminosity of ~1e31 erg/s at 8 kpc.
+- No 0.5-2 keV or 2-8 keV source within 6.9" of T2b's VLA position (GCCR060). The nearest 2-8 keV
+  sources are 6.9", 7.5", 7.6" and 8.3" away (Seq 1448, 1515, 1474, 1377; 54-188 net counts),
+  many times the Chandra position errors, so none is T2b.
+- So L_X(2-10 keV) < ~1e31 erg/s, while T2b's radio luminosity is nu L_nu(5.5 GHz) ~ 5e28 erg/s
+  (0.13 mJy at 8 kpc): L_R/L_X > ~5e-3.
+- Accreting X-ray binaries and cataclysmic variables at this radio power would be X-ray sources
+  hundreds of times above the limit (for hard-state X-ray binaries, nu L_nu at 5 GHz is typically
+  ~1e-5 to 1e-4 of L_X). This makes an accreting binary very unlikely. The limit is consistent with
+  a pulsar (millisecond pulsars are typically 1e30-1e32 erg/s) and with a background galaxy seen
+  through the Galactic Center's heavy absorption, so it does not separate those two.
+
 ### Parkes search-mode data covering T2b (CSIRO Data Access Portal, ATNF Pulsar Observation Search)
 Cone search 7' around T2b's VLA position, search-mode only: **1,030 public files** (plus a few
 embargoed 2026 files). Best options:

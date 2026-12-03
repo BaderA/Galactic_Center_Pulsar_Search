@@ -19,3 +19,6 @@ results/presto*/**/*.mask
 results/presto*/**/*.stats
 results/presto*/**/*.inf
 *.log
+
+# folds from early test runs (kept locally only)
+results/presto/superseded/

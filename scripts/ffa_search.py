@@ -109,6 +109,8 @@ def main() -> int:
     ap.add_argument("--work", default=os.path.expanduser("~/presto_work"))
     ap.add_argument("--out", default=os.path.join(ps.ROOT, "results", "presto"))
     args = ap.parse_args()
+    # absolute paths: PRESTO runs with the working folder as its current directory
+    args.work, args.out = os.path.abspath(os.path.expanduser(args.work)), os.path.abspath(args.out)
 
     try:
         import riptide  # noqa: F401
@@ -184,7 +186,7 @@ def main() -> int:
     for i, g in enumerate([g for g in cands if g["dm"] >= 2][: args.nfold]):
         outbase = os.path.join(args.out, f"ffa_{i + 1:02d}_P{g['p']:.4f}s_DM{g['dm']:.0f}")
         try:
-            ps.run(["prepfold", "-noxwin", "-topo", "-nsub", str(args.nsub), "-npart",
+            ps.run(["prepfold", "-noxwin", "-topo", *zdm, "-nsub", str(args.nsub), "-npart",
                     str(ps.npart_for(T, g["p"])), "-n", "128", "-p", f"{g['p']:.9f}", "-dm", f"{g['dm']:.2f}",
                     "-nopdsearch", "-mask", mask, "-o", outbase, trimmed], cwd=args.work)
             ps.save_png(outbase)

@@ -371,6 +371,8 @@ def main() -> int:
                          "full DM/period/p-dot search, then stop")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
+    # absolute paths: PRESTO runs with other folders as its current directory
+    args.work, args.out = os.path.abspath(os.path.expanduser(args.work)), os.path.abspath(args.out)
 
     tag = "sp" if args.single_pulse else f"z{args.zmax}" + (f"w{args.wmax}" if args.wmax else "")
     os.makedirs(args.work, exist_ok=True)

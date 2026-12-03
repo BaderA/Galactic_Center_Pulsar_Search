@@ -1,84 +1,120 @@
 # Galactic Center Pulsar Search
 
-A search for pulsars near Sgr A* in two parts:
-1. **Image-based selection:** compact, steep-spectrum sources in the MeerKAT mosaic (below).
-2. **Pulsation search:** public Parkes UWL data on the best candidate (T2b), searched with
-   PRESTO (acceleration, FFA and single-pulse searches) and checked with injected test pulsars
-   (see [Parkes pulsation search](#parkes-pulsation-search-on-t2b-streaming)).
+An independent search for pulsars near Sgr A*, using only public data, in two parts:
 
-## Image-based selection
+1. **Image-based selection:** compact, steep-spectrum radio sources in the public MeerKAT
+   1.28 GHz Galactic Center mosaic (Heywood et al. 2022), checked against X-ray, infrared,
+   optical and radio catalogues.
+2. **Pulsation search** on the best candidate, **T2b** (= GCCR060 in Zhao, Morris & Goss 2020),
+   in 80 minutes of public Parkes UWL data, with PRESTO and riptide.
 
-Find compact, steep-spectrum radio sources near Sgr A* in the public MeerKAT
-1.28 GHz Galactic Center mosaic (Heywood et al. 2022). These sources are
-candidates for targeted high-frequency pulsation searches.
+Full results, numbers and reasoning: **[RESULTS.md](RESULTS.md)**.
 
-**Why imaging:** interstellar scattering toward the Galactic Center smears pulses
-in time, which hides pulsars from periodicity searches (see Perez et al. 2026,
-arXiv:2602.08922). It blurs the image much less, so compact sources stay visible
-in images. In the Galactic bulge, the same idea selected on circular polarization
-found 9 pulsars from 16 candidates (Frail et al. 2024; Sengar et al. 2025). The
-public Galactic Center mosaic has no Stokes V, so this project selects on
-**compactness + steep spectral index** only. That's weaker, so treat the output
-as a shortlist to check, not a list of likely pulsars.
+## Summary of results (December 2026)
 
-## Data (put in `pulsar_data/`)
-From https://archive-gw-1.kat.ac.za/public/repository/10.48479/fyst-hj47/index.html
+**T2b**, 17:45:34.19 -29:03:36.8 (J2000), 3.4' from Sgr A*:
+- compact (unresolved at 4"), MeerKAT peak 0.95 mJy/beam at 1.28 GHz, spectral index
+  -1.14 +/- 0.11 (about -1.4 out to 5.5 GHz, non-simultaneous)
+- variable at 5.5 GHz (0.13 mJy in 2019, < 0.08 mJy in 2014; Zhao et al. 2020)
+- not on a non-thermal filament; no X-ray (Chandra, 4.5 Ms), infrared, Gaia or SIMBAD counterpart
+- estimated 7-17% chance of being a background galaxy
+
+**Parkes search (P991 Gm1260-0727, 2019-03-21, 1953-4031 MHz, 80 min, T2b 1.4' off axis):**
+no pulsar found.
+
+| Search | Coverage | Result |
+|---|---|---|
+| FFT (PRESTO accelsearch, zmax 0) | DM 0-3000, 5,850 trials | only interference and noise |
+| Acceleration (zmax 100) | DM 1000-2500 | two ~6-sigma candidates, both fail a split-half test |
+| FFA (riptide) | periods 0.5-10 s | only interference and noise |
+| Single pulses | widths up to 50 ms | no credible dispersed burst |
+
+The pipeline was validated by injecting fake pulsars into the real data (5-140 ms and 1.2 s
+pulsars at Galactic Center DMs were recovered; see RESULTS.md). The estimated sensitivity is
+~30-90 uJy at 3 GHz for unscattered pulsars with P > 10 ms, against T2b's ~360 uJy
+([results/flux_limit_T2b.png](results/flux_limit_T2b.png)). If T2b is a pulsar, it is most likely
+a fast pulsar hidden by Galactic Center scattering, an extreme binary, intermittent, or weakly
+pulsed. Circular polarization or high-frequency (X-band) observations would test this.
+
+## Repository map
+
+| Path | What |
+|---|---|
+| `pulsar_search/` | numpy-only library: FITS/WCS, source finder, selection, PSRFITS and SIGPROC I/O |
+| `scripts/run_pipeline.py` | image-based candidate selection on the MeerKAT mosaic |
+| `scripts/crossmatch_heasarc.py`, `vlass_forced_photometry.py`, `inspect_environment.py`, `false_positive_estimate.py` | counterpart checks, VLASS photometry, filament test, background-galaxy odds |
+| `scripts/parkes_find_obs.py` | lists public Parkes search-mode observations near T2b |
+| `scripts/parkes_stream_reduce.py` | streams Parkes data: download, shrink, append, delete (resumable) |
+| `scripts/presto_search.py` | PRESTO search: FFT/acceleration, single-pulse, re-folds (WSL/Linux) |
+| `scripts/ffa_search.py` | riptide FFA search for 0.5-10 s periods |
+| `scripts/inject_pulsar.py` | plants fake pulsars and checks the candidate list |
+| `scripts/flux_limit.py`, `scripts/fold_check.py` | sensitivity estimate; numpy fold with control folds |
+| `results/` | candidate tables, figures, PRESTO candidate lists and folds (`results/presto/`) |
+| `RESULTS.md` | full write-up of every step |
+| `tests/` | self-tests on synthetic data (`python -m pytest tests`) |
+
+## Part 1: image-based selection
+
+**Why imaging:** interstellar scattering toward the Galactic Center smears pulses in time,
+which hides pulsars from periodicity searches (see Perez et al. 2026, arXiv:2602.08922). It
+blurs the image much less, so compact sources stay visible. In the Galactic bulge, selecting on
+circular polarization found 9 pulsars from 16 candidates (Frail et al. 2024; Sengar et al. 2025),
+but that survey does not cover the central ~1 degree, and the public Galactic Center mosaic has
+no Stokes V. This project selects on **compactness + steep spectral index** only, which is
+weaker, so the output is a shortlist to check, not a list of likely pulsars.
+
+Data (put in `pulsar_data/`), from
+https://archive-gw-1.kat.ac.za/public/repository/10.48479/fyst-hj47/index.html
 - `MeerKAT_Galactic_Centre_1284MHz-StokesI.fits` (813 MB): required
-- `MeerKAT_Galactic_Centre_alpha.fits` (1.1 GB): spectral index, 8" resolution
-- `MeerKAT_Galactic_Centre_alpha-error.fits` (1.1 GB): its uncertainty
+- `MeerKAT_Galactic_Centre_alpha.fits` and `..._alpha-error.fits` (1.1 GB each)
 
-## Run
 ```
 pip install -r requirements.txt
 python tests/test_pipeline.py        # self-test on synthetic data, no download needed
 python scripts/run_pipeline.py       # real data -> results/
 ```
-Options: `--half-width 6` (arcmin around Sgr A*), `--snr 5`, `--no-plot`.
 
-## Outputs (`results/`)
-- `candidates.csv`: one row per compact source: position, local S/N, peak and
-  integrated flux, compactness, spectral index, distance from Sgr A*, whether it
-  falls in the Breakthrough Listen deep beam (1.4') or bulge (8'), and a tier.
-- `candidates_map.png`: the cutout with tiers marked and the BL beams drawn.
-- `cutout_*.fits`: small FITS cutouts of the three maps.
-
-## How candidates are tiered (edit `pulsar_search/config.py`)
-| Tier | Rule |
+| Tier | Rule (edit `pulsar_search/config.py`) |
 |---|---|
-| 1 | compact (integrated/peak < 1.5) and confidently steep (alpha + 2·err <= -1.0) |
+| 1 | compact (integrated/peak < 1.5) and confidently steep (alpha + 2 err <= -1.0) |
 | 2 | compact and alpha <= -1.0 |
-| 3 | compact, spectral index masked (fit too uncertain) |
+| 3 | compact, spectral index masked |
 | rejected | extended, or flatter than -1.0 |
 
-## How it works
-- `pulsar_search/fits_io.py`: numpy-only FITS reader/writer (memory-mapped, so
-  the 1 GB files aren't loaded) plus SIN/TAN WCS for equatorial or Galactic axes.
-- `pulsar_search/sources.py`: tests every local maximum against its own annulus,
-  with a fitted plane removed first so the Galactic Center's bright diffuse
-  emission doesn't count as noise.
-- `pulsar_search/select.py`: looks up the spectral index, applies the tiers, and
-  flags known sources.
+Caveats: Sgr A* and the magnetar blend at 4"; the 8" spectral-index map is coarser than the 4"
+total-intensity map; background galaxies and filament knots can pass these cuts.
 
-## Caveats
-- At 4" resolution, Sgr A* and the magnetar (2.4" apart) are a single blend.
-- Background galaxies and steep-spectrum knots in filaments can pass these cuts.
-  Circular polarization (Stokes V) is the cut that removes most of them, and it
-  would need reprocessing the raw MeerKAT data (SARAO archive).
-- The spectral index map is 8", coarser than the 4" Stokes I map, so nearby
-  sources can share one alpha value.
+## Part 2: Parkes pulsation search
 
-## Parkes pulsation search on T2b (streaming)
-Public Parkes data 1.4' from T2b: P991 pointing Gm1260-0727, UWL 0.7-4.0 GHz, 2019-03-21,
-82 files x 12.3 GB (~1 TB, 80 min). Too big to keep, so it is processed one file at a time:
-download -> shrink to 2048 channels x 256 us (8-bit) -> append to one filterbank -> delete.
+The data (~1 TB raw) are processed one file at a time on Windows (numpy only), then searched with
+PRESTO in WSL/Ubuntu (`conda create -n presto -c conda-forge presto-pulsar`). Peak disk use is
+~40 GB of raw files (with `--parallel 3`) plus a 39 GB reduced file.
+
 ```
-python tests/test_parkes_pipeline.py                       # offline self-test (fake pulsar)
-python scripts/parkes_stream_reduce.py --max-files 10      # test: ~10 min of data, ~4.7 GB output
-python scripts/fold_check.py pulsar_data/parkes/Gm1260-0727_2048ch_256us.fil \
-    --dm 1778 --period 3.767 --dp 0.015 --fmin 2000        # check with the GC magnetar (if it was on)
-python scripts/parkes_stream_reduce.py                     # all 82 files, ~38 GB output; resumable
+# Windows: download and reduce (resumable; --parallel N downloads N files at once)
+python scripts/parkes_stream_reduce.py --parallel 3
+
+# WSL, in the PRESTO environment
+F=pulsar_data/parkes/Gm1260-0727_2048ch_256us.fil
+python scripts/presto_search.py $F                                   # FFT search, DM 0-3000
+python scripts/presto_search.py $F --zmax 100 --lodm 1000 --hidm 2500 # acceleration search
+python scripts/ffa_search.py $F                                      # long periods (pip install riptide-ffa)
+python scripts/presto_search.py $F --single-pulse                    # single pulses
+python scripts/presto_search.py $F --watchlist watchlist.txt         # re-fold chosen candidates
+
+# validation: plant fake pulsars and check they are found
+python scripts/inject_pulsar.py make ~/presto_work/<stem>_ge2000.fil ~/presto_work_inj/injected.fil
+python scripts/presto_search.py ~/presto_work_inj/injected.fil --work ~/presto_work_inj --out results/presto_inject --nfold 0
+python scripts/inject_pulsar.py check ~/presto_work_inj/injected.truth.json results/presto_inject/candidates_z0.txt
 ```
-Disk use stays below ~25 GB of raw data at any time (at most two files: one processing, one
-downloading). Progress is kept in pulsar_data/parkes/state.json; rerun the same command to resume.
-The period search itself (dedispersion over many DMs, acceleration search) is done with PRESTO
-on the reduced file (Linux/WSL).
+
+`scripts/run_after_download.sh` chains the WSL steps and waits for the download to finish.
+Folds from early test runs are kept locally in `results/presto/superseded/` (not in the repo).
+
+## Data and credits
+
+- MeerKAT Galactic Center mosaic: Heywood et al. 2022 (SARAO).
+- Parkes data: CSIRO Data Access Portal (ATNF), project P991.
+- VLA compact sources: Zhao, Morris & Goss 2020, ApJ 905, 173.
+- Chandra: Zhu, Li & Morris 2018, ApJS 235, 26; Chandra Source Catalog.
+- Software: PRESTO (Ransom), riptide (Morello et al.).
