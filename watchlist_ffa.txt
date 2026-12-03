@@ -1,0 +1,6 @@
+# FFA candidates (full 80 min, 2026-12-03) that are not round-number terrestrial periods.
+# Re-fold:  python scripts/presto_search.py pulsar_data/parkes/Gm1260-0727_2048ch_256us.fil --watchlist watchlist_ffa.txt
+# period_ms     DM       label
+5009.6194       2788.1   f1_5009.6ms_DM2788     # FFA S/N 8.2, 93 DM hits
+505.7061        2660.7   f2_505.7ms_DM2661      # FFA S/N 8.2, 15 DM hits
+509.5852        2861.6   f3_509.6ms_DM2862      # FFA S/N 7.8, 5 DM hits

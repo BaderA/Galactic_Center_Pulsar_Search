@@ -35,30 +35,43 @@ TSAMP_TARGET_MS = 2.048  # 8 x 256 us
 
 
 def search_dat(inf: str, pmin: float, pmax: float, rmed: float, smin: float, keep: int) -> list[dict]:
-    """FFA-search one dedispersed series; return up to `keep` distinct peaks above smin."""
+    """FFA-search one dedispersed series; return up to `keep` distinct peaks.
+
+    Peaks are selected with riptide's find_peaks, which fits the S/N trend versus frequency
+    and only keeps points well above it. A fixed S/N cut does not work here: slow gain drifts
+    raise the S/N of every long-period, wide-pulse trial (the first full-data run returned
+    peaks at every DM, all of them terrestrial)."""
     import numpy as np
     from riptide import TimeSeries, ffa_search
     ts = TimeSeries.from_presto_inf(inf)
     res = ffa_search(ts, period_min=pmin, period_max=pmax, bins_min=240, bins_max=260,
                      ducy_max=0.2, deredden=True, rmed_width=rmed)
     pg = res[-1] if isinstance(res, tuple) else res   # (ts, pgram) or (ts, plan, pgram)
-    snr = np.asarray(pg.snrs).max(axis=1)
-    wbest = np.asarray(pg.widths)[np.asarray(pg.snrs).argmax(axis=1)]
-    periods = np.asarray(pg.periods)
+    dm = float(os.path.basename(inf).split("_DM")[-1].rsplit(".inf", 1)[0])
+    out = []
+    try:
+        from riptide import find_peaks
+        found = find_peaks(pg, smin=smin)
+        peaks = found[0] if isinstance(found, tuple) else found
+        for pk in sorted(peaks, key=lambda x: -float(getattr(x, "snr")))[:keep]:
+            out.append({"p": float(getattr(pk, "period")), "snr": float(getattr(pk, "snr")),
+                        "w": int(getattr(pk, "width", 0)), "dm": dm})
+        return out
+    except (ImportError, AttributeError, TypeError) as e:   # older/newer riptide without these fields
+        print(f"    (find_peaks unavailable: {e}; using a fixed S/N cut)", flush=True)
+        out = []
+    snrs = np.asarray(pg.snrs)
+    snr, wbest, periods = snrs.max(axis=1), np.asarray(pg.widths)[snrs.argmax(axis=1)], np.asarray(pg.periods)
     T = ts.length if hasattr(ts, "length") else ts.nsamp * ts.tsamp
-    order = np.argsort(snr)[::-1]
-    out, freqs = [], []
-    for i in order:
+    freqs = []
+    for i in np.argsort(snr)[::-1]:
         if snr[i] < smin or len(out) >= keep:
             break
         f = 1.0 / periods[i]
-        if any(abs(f - g) < 2.0 / T for g in freqs):   # same peak, nearby trial
+        if any(abs(f - g) < 2.0 / T for g in freqs):
             continue
         freqs.append(f)
-        out.append({"p": float(periods[i]), "snr": float(snr[i]), "w": int(wbest[i])})
-    dm = float(os.path.basename(inf).split("_DM")[-1].rsplit(".inf", 1)[0])
-    for o in out:
-        o["dm"] = dm
+        out.append({"p": float(periods[i]), "snr": float(snr[i]), "w": int(wbest[i]), "dm": dm})
     return out
 
 
@@ -91,6 +104,8 @@ def main() -> int:
     ap.add_argument("--smin", type=float, default=7.0)
     ap.add_argument("--workers", type=int, default=os.cpu_count() or 4)
     ap.add_argument("--nfold", type=int, default=10)
+    ap.add_argument("--no-zerodm", action="store_true",
+                    help="don't subtract the all-channel mean (zero-DM filter) before searching")
     ap.add_argument("--work", default=os.path.expanduser("~/presto_work"))
     ap.add_argument("--out", default=os.path.join(ps.ROOT, "results", "presto"))
     args = ap.parse_args()
@@ -122,7 +137,9 @@ def main() -> int:
 
     state_path = os.path.join(args.work, "state_ffa.json")
     pk_path = os.path.join(args.work, "ffa_peaks.json")
-    key = [os.path.getmtime(trimmed), [ps.batch_id(c) for c in plan], args.pmin, args.pmax, args.rmed, args.smin]
+    zdm = [] if args.no_zerodm else ["-zerodm"]
+    key = [os.path.getmtime(trimmed), [ps.batch_id(c) for c in plan], args.pmin, args.pmax, args.rmed, args.smin,
+           "peaks2", bool(zdm)]
     state = json.load(open(state_path)) if os.path.exists(state_path) else {}
     if state.get("key") != key:
         state = {"key": key, "done": []}
@@ -137,7 +154,7 @@ def main() -> int:
         shutil.rmtree(bdir, ignore_errors=True)
         os.makedirs(bdir)
         log(f"[{bi + 1}/{len(plan)}] DM {c['lodm']:.2f} + {c['numdms']} x {c['step']:.2f}")
-        ps.run(["prepsubband", "-nobary", "-nsub", str(args.nsub), "-lodm", f"{c['lodm']:.2f}",
+        ps.run(["prepsubband", "-nobary", *zdm, "-nsub", str(args.nsub), "-lodm", f"{c['lodm']:.2f}",
                 "-dmstep", f"{c['step']:.2f}", "-numdms", str(c["numdms"]), "-downsamp", str(ds),
                 "-numout", str((nsamp // ds) // 2 * 2), "-mask", mask, "-o", os.path.join(bdir, stem), trimmed],
                cwd=bdir)

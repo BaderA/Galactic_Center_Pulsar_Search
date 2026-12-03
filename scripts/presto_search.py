@@ -179,6 +179,140 @@ def trim_copy(src: str, dst: str, keep: int, chunk_rows: int = 1 << 16, zap: lis
 
 
 # ----------------------------------------------------------------------------- per-DM search
+def single_pulse_one(dat: str, args, cand_dir: str) -> int:
+    """Single-pulse search of one dedispersed series (PRESTO's matched boxcar filters)."""
+    base = dat[:-4]
+    d = os.path.dirname(dat)
+    try:
+        run(["single_pulse_search.py", "-p", "-t", str(args.sp_thresh), "-m", str(args.sp_maxwidth),
+             os.path.basename(dat)], cwd=d)
+        sp = base + ".singlepulse"
+        if os.path.exists(sp):
+            shutil.move(sp, os.path.join(cand_dir, os.path.basename(sp)))
+            return 1
+        return 0
+    finally:
+        for ext in (".dat", ".inf"):
+            if os.path.exists(base + ext):
+                os.remove(base + ext)
+
+
+def read_singlepulse(cand_dir: str):
+    """All events from .singlepulse files: arrays of dm, sigma, time (s), downfact."""
+    rows = []
+    for f in glob.glob(os.path.join(cand_dir, "*.singlepulse")):
+        for line in open(f):
+            if line.startswith("#") or not line.strip():
+                continue
+            x = line.split()
+            rows.append((float(x[0]), float(x[1]), float(x[2]), int(float(x[4]))))
+    if not rows:
+        return np.zeros((0, 4))
+    return np.array(rows, dtype=float)
+
+
+def group_pulses(ev, plan: list[dict], dt_ms: float, smin: float, window: float = 0.25,
+                 lodm: float = 0.0, hidm: float = 3000.0, dm_gap: float = 40.0) -> list[dict]:
+    """Group events that belong to the same burst: close in time AND contiguous in DM.
+
+    Splitting by DM as well as time matters here: interference happens every few seconds, and a
+    pulse at DM ~1800 must not be merged with low-DM interference that happens at the same moment.
+    Each group gets the DM where it is brightest, peak sigma, width, number of DM trials, DM span
+    and a label. A dispersed pulse from space peaks at one DM and fades on both sides; terrestrial
+    bursts peak near DM 0 or reach down to it, and broadband interference spans most DMs."""
+    if len(ev) == 0:
+        return []
+    ev = ev[ev[:, 1] >= smin]
+    if len(ev) == 0:
+        return []
+    ev = ev[np.argsort(ev[:, 2])]
+    splits = np.where(np.diff(ev[:, 2]) > window)[0] + 1
+    ds_of = lambda dm: next((c["ds"] for c in plan if c["lodm"] <= dm + 1e-6 <=
+                             c["lodm"] + c["numdms"] * c["step"] + 1e-6), 1)
+    out = []
+    for tg in np.split(ev, splits):
+        tg = tg[np.argsort(tg[:, 0])]
+        for g in np.split(tg, np.where(np.diff(tg[:, 0]) > dm_gap)[0] + 1):
+            b = g[np.argmax(g[:, 1])]
+            lo, hi, dm = g[:, 0].min(), g[:, 0].max(), b[0]
+            span = hi - lo
+            if span > 0.7 * (hidm - lodm):
+                kind = "broadband interference"
+            elif dm < 30 or lo < 0.3 * dm:
+                kind = "terrestrial (reaches DM~0)"
+            elif len(g) < 3:
+                kind = "single DM trial only"
+            elif span > 0 and min(dm - lo, hi - dm) < 0.1 * span:
+                kind = "peak at edge of its DM range"
+            else:
+                kind = "candidate"
+            out.append({"dm": dm, "sigma": b[1], "t": b[2], "width_ms": b[3] * dt_ms * ds_of(dm),
+                        "n": len(g), "dm_lo": lo, "dm_hi": hi, "kind": kind})
+    out.sort(key=lambda x: -x["sigma"])
+    return out
+
+
+def single_pulse_report(cand_dir: str, out_dir: str, plan, dt_ms: float, T: float, args) -> None:
+    ev = read_singlepulse(cand_dir)
+    groups = group_pulses(ev, plan, dt_ms, args.sp_report, lodm=args.lodm, hidm=args.hidm)
+    path = os.path.join(out_dir, "single_pulse_events.txt")
+    with open(path, "w") as fh:
+        fh.write(f"# single-pulse search: {len(ev)} events >= {args.sp_thresh} sigma; "
+                 f"{len(groups)} groups >= {args.sp_report} sigma\n")
+        fh.write("# rank  sigma   time_s     DM   width_ms  nDM   DM_range        kind\n")
+        def row(i, g):
+            return (f"{i + 1:5d} {g['sigma']:6.2f} {g['t']:9.3f} {g['dm']:8.2f} {g['width_ms']:8.2f} "
+                    f"{g['n']:5d}  {g['dm_lo']:7.1f}-{g['dm_hi']:<7.1f}  {g['kind']}\n")
+        cands = [g for g in groups if g["kind"] == "candidate"]
+        fh.write(f"## pulse-like groups ('candidate'): {len(cands)}, brightest 150\n")
+        for i, g in enumerate(cands[:150]):
+            fh.write(row(i, g))
+        fh.write("## Galactic Center DM window 1500-2100, pulse-like, brightest 50\n")
+        for i, g in enumerate([g for g in cands if 1500 <= g["dm"] <= 2100][:50]):
+            fh.write(row(i, g))
+        fh.write("## all groups, brightest 100\n")
+        for i, g in enumerate(groups[:100]):
+            fh.write(row(i, g))
+    kinds = {}
+    for g in groups:
+        kinds[g["kind"]] = kinds.get(g["kind"], 0) + 1
+    log(f"single pulses: {len(ev)} events, {len(groups)} groups >= {args.sp_report} sigma {kinds} -> {path}")
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        e = ev[ev[:, 1] >= args.sp_thresh] if len(ev) else ev
+        fig = plt.figure(figsize=(11, 7), dpi=110)
+        ax = fig.add_axes([0.07, 0.08, 0.66, 0.6])
+        if len(e):
+            ax.scatter(e[:, 2], e[:, 0], s=(e[:, 1] - args.sp_thresh + 1) ** 2 * 2, facecolors="none",
+                       edgecolors="#2a78d6", linewidths=0.6)
+        cands = [g for g in groups if g["kind"] == "candidate"][:10]
+        for g in cands:
+            ax.annotate(f"{g['sigma']:.1f}", (g["t"], g["dm"]), color="#c23a5e", fontsize=7)
+        ax.set(xlabel="time (s)", ylabel="DM (pc cm$^{-3}$)", xlim=(0, T), ylim=(args.lodm, args.hidm))
+        a1 = fig.add_axes([0.07, 0.75, 0.2, 0.2])
+        if len(e):
+            a1.hist(e[:, 1], bins=40, color="#2a78d6", log=True)
+        a1.set(xlabel="sigma", ylabel="events")
+        a2 = fig.add_axes([0.33, 0.75, 0.2, 0.2])
+        if len(e):
+            a2.hist(e[:, 0], bins=60, color="#2a78d6")
+        a2.set(xlabel="DM", ylabel="events")
+        a3 = fig.add_axes([0.76, 0.08, 0.2, 0.6])
+        if len(e):
+            dms = np.unique(e[:, 0])
+            best = [e[e[:, 0] == d, 1].max() for d in dms]
+            a3.plot(best, dms, lw=0.6, color="#2a78d6")
+        a3.set(xlabel="max sigma", ylim=(args.lodm, args.hidm))
+        fig.suptitle(f"Single-pulse search, {T / 60:.0f} min: events >= {args.sp_thresh} sigma "
+                     f"(red numbers: best 'candidate' groups)", fontsize=10)
+        fig.savefig(os.path.join(out_dir, "single_pulse_summary.png"))
+        plt.close(fig)
+    except Exception as ex:  # plot is a convenience
+        log(f"    (plot skipped: {ex})")
+
+
 def search_one(dat: str, args, cand_dir: str) -> int:
     base = dat[:-4]
     d = os.path.dirname(dat)
@@ -226,13 +360,19 @@ def main() -> int:
     ap.add_argument("--work", default=os.path.expanduser("~/presto_work"))
     ap.add_argument("--out", default=os.path.join(ROOT, "results", "presto"))
     ap.add_argument("--fold-known", nargs=2, type=float, metavar=("PERIOD_S", "DM"))
+    ap.add_argument("--single-pulse", action="store_true",
+                    help="search for individual bright pulses instead of periodic signals")
+    ap.add_argument("--sp-thresh", type=float, default=6.0, help="single-pulse event threshold (sigma)")
+    ap.add_argument("--sp-report", type=float, default=7.0, help="report bursts at least this bright")
+    ap.add_argument("--sp-maxwidth", type=float, default=0.05,
+                    help="widest pulse searched, s (scattered GC pulses can be tens of ms)")
     ap.add_argument("--watchlist", metavar="FILE",
                     help="re-fold candidates listed in FILE (lines: period_ms DM [label]) with a "
                          "full DM/period/p-dot search, then stop")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
-    tag = f"z{args.zmax}" + (f"w{args.wmax}" if args.wmax else "")
+    tag = "sp" if args.single_pulse else f"z{args.zmax}" + (f"w{args.wmax}" if args.wmax else "")
     os.makedirs(args.work, exist_ok=True)
     os.makedirs(args.out, exist_ok=True)
     stem = os.path.splitext(os.path.basename(args.fil))[0]
@@ -243,7 +383,8 @@ def main() -> int:
     state = json.load(open(state_path)) if os.path.exists(state_path) else {"done": []}
 
     if not args.dry_run:
-        for t in ("rfifind", "prepsubband", "realfft", "rednoise", "accelsearch", "prepfold"):
+        for t in (("rfifind", "prepsubband", "single_pulse_search.py") if args.single_pulse else
+                  ("rfifind", "prepsubband", "realfft", "rednoise", "accelsearch", "prepfold")):
             need(t)
 
     # 1. trim -----------------------------------------------------------------------
@@ -258,19 +399,32 @@ def main() -> int:
     if zap:
         log(f"blanking {len(zap)} channels in {args.zap} MHz")
     trim_key = [os.path.getmtime(args.fil), args.fmin, args.zap]
+    # The upper-band copy and mask are shared by every search mode (zmax 0, zmax 100, FFA),
+    # so their bookkeeping lives in one shared file; each mode's own state just records
+    # which copy its finished batches belong to.
+    trim_state_path = os.path.join(args.work, f"{stem}_trim_state.json")
+    trim_state = json.load(open(trim_state_path)) if os.path.exists(trim_state_path) else {}
+    if not trim_state:                                     # files from older versions of this script
+        for sp in glob.glob(os.path.join(args.work, "state_*.json")):
+            k = json.load(open(sp)).get("trim_key")
+            if k == trim_key:
+                trim_state = {"key": k}
+                break
     if args.dry_run:
         pass
-    elif os.path.exists(trimmed) and state.get("trim_key") == trim_key:
+    elif os.path.exists(trimmed) and trim_state.get("key") == trim_key:
         log("trim: already done")
     else:
-        free = shutil.disk_usage(args.work).free
+        free = shutil.disk_usage(args.work).free + (os.path.getsize(trimmed) if os.path.exists(trimmed) else 0)
         if free < keep * nsamp * 1.3:
             sys.exit(f"not enough space in {args.work}: need ~{keep * nsamp * 1.3 / 1e9:.0f} GB")
         log("trim: copying upper band ...")
         trim_copy(args.fil, trimmed, keep, zap=zap)
-        state = {"done": [], "trim_key": trim_key}
+        json.dump({"key": trim_key}, open(trim_state_path, "w"))
         if os.path.exists(mask):
             os.remove(mask)
+    if not args.dry_run and state.get("trim_key") != trim_key:   # this mode's results are for older data
+        state = {"done": [], "trim_key": trim_key}
         shutil.rmtree(cand_dir, ignore_errors=True)
         json.dump(state, open(state_path, "w"))
 
@@ -364,7 +518,8 @@ def main() -> int:
             continue
         dats = sorted(glob.glob(os.path.join(bdir, "*.dat")))
         with ThreadPoolExecutor(args.workers) as pool:
-            futs = [pool.submit(search_one, d, args, cand_dir) for d in dats]
+            worker = single_pulse_one if args.single_pulse else search_one
+            futs = [pool.submit(worker, d, args, cand_dir) for d in dats]
             for f in as_completed(futs):
                 f.result()
         shutil.rmtree(bdir, ignore_errors=True)
@@ -374,6 +529,9 @@ def main() -> int:
         rate = (done - n_done0) / max(time.time() - t_start, 1)
         log(f"    searched {done}/{ntrial} DMs; about {(ntrial - done) / max(rate, 1e-9) / 3600:.1f} h left")
     if args.dry_run:
+        return 0
+    if args.single_pulse:
+        single_pulse_report(cand_dir, args.out, plan, hdr["tsamp"] * 1e3, nsamp * hdr["tsamp"], args)
         return 0
 
     # 4. sift ------------------------------------------------------------------------------

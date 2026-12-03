@@ -1,0 +1,5 @@
+{"note": "2019 binary-search candidates to look for in an independent observation (inject_pulsar.py check --ptol 0.002)",
+ "pulsars": [
+  {"period": 0.00864094125, "dm": 1432.4, "duty": 0.05, "snr": 0, "amp": 0},
+  {"period": 0.00629050622, "dm": 1648.9, "duty": 0.05, "snr": 0, "amp": 0}
+ ]}

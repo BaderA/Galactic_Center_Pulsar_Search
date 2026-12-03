@@ -53,14 +53,15 @@ TARGET = dict(source="Gm1260-0727", prefix="uwl_190321_163642_", backend="Medusa
 
 
 def http_json(url: str):
-    req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "Image_pulsar_search"})
+    req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "Galactic_Center_Pulsar_Search"})
     with urllib.request.urlopen(req, timeout=120) as r:
         return json.loads(r.read().decode())
 
 
 def list_files() -> list[dict]:
     """All files of the target observation with fresh presigned links, sorted by chunk number."""
-    q = dict(observationMode="Search", coneRaHms=TARGET["ra"], coneDecDms=TARGET["dec"], coneRadius="1",
+    q = dict(observationMode="Search", coneRaHms=TARGET["ra"], coneDecDms=TARGET["dec"],
+             coneRadius=str(TARGET.get("radius", "1")),
              rpp="100", so="ASC")
     files, page = [], 1
     while page < 30:
@@ -228,7 +229,21 @@ def main():
     ap.add_argument("--parallel", type=int, default=1,
                     help="files downloaded at the same time (2-4 helps if the server limits speed per connection)")
     ap.add_argument("--inspect", action="store_true", help="download file 0 and report, nothing else")
+    g = ap.add_argument_group("another observation (see scripts/parkes_find_obs.py)")
+    g.add_argument("--prefix", help="file-name prefix of the observation, e.g. uwl_200713_101010_")
+    g.add_argument("--backend", help="backend name as listed (default: Medusa)")
+    g.add_argument("--source", help="name for the output file (default: from the prefix)")
+    g.add_argument("--ra", help="pointing RA hh:mm:ss (default: T2b, searched within 7')")
+    g.add_argument("--dec", help="pointing Dec dd:mm:ss")
+    g.add_argument("--files", help="only these chunk numbers, e.g. 0-9 or 0,5,10-12")
     args = ap.parse_args()
+    if args.prefix:
+        TARGET.update(prefix=args.prefix, backend=args.backend or TARGET["backend"],
+                      source=args.source or args.prefix.strip("_"),
+                      ra=args.ra or "17:45:34.19", dec=args.dec or "-29:03:36.8",
+                      radius="1" if args.ra else "7")
+        if args.out_dir == os.path.join(ROOT, "pulsar_data", "parkes"):
+            args.out_dir = os.path.join(ROOT, "pulsar_data", "parkes_" + TARGET["source"])
 
     os.makedirs(args.out_dir, exist_ok=True)
     raw_dir = os.path.join(args.out_dir, "raw_tmp")
@@ -260,6 +275,13 @@ def main():
         sf.close()
         return
 
+    if args.files:
+        want = set()
+        for part in args.files.split(","):
+            a, _, b = part.partition("-")
+            want.update(range(int(a), int(b or a) + 1))
+        files = [f for f in files if int(f["filename"].rsplit("_", 1)[1].split(".")[0]) in want]
+        log(f"keeping {len(files)} selected files")
     todo = [f for f in files if f["filename"] not in state["done"]]
     if args.max_files is not None:
         todo = todo[:max(0, args.max_files - len(state["done"]))]

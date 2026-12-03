@@ -1,0 +1,39 @@
+# Input file       =  Gm1260-0727_2048ch_256us_ge2000.fil
+# Candidate        =  ACCEL_Cand_11
+# Telescope        =  Parkes
+# Epoch_topo       =  58563.692152777781
+# Epoch_bary       =  N/A
+# T_sample         =  0.000256
+# Data Folded      =  18739200
+# Data Avg         =  163816.75824168  
+# Data StdDev      =  672.958750865472 
+# Profile Bins     =  12
+# Profile Avg      =  255816229574.345 
+# Profile StdDev   =  840956.138535295 
+# Reduced chi-sqr  =  6.217
+# Prob(Noise)      <  2.4e-07   (~5.0 sigma)
+# Best DM          =  131.400
+# P_topo (ms)      =  2.95614970947068  +/- 2.05e-07
+# P'_topo (s/s)    =  2.53151056873728e-13 +/- 3.3e-13
+# P''_topo (s/s^2) =  0                 +/- 4.46e-16
+# P_bary (ms)      =  N/A
+# P'_bary (s/s)    =  N/A
+# P''_bary (s/s^2) =  N/A
+# P_orb (s)        =  N/A
+# asin(i)/c (s)    =  N/A
+# eccentricity     =  N/A
+# w (rad)          =  N/A
+# T_peri           =  N/A
+######################################################
+   0  2.558166e+11
+   1  2.558172e+11
+   2  2.558183e+11
+   3  2.558173e+11
+   4  2.558178e+11
+   5  2.558173e+11
+   6  2.558174e+11
+   7  2.558158e+11
+   8  2.558141e+11
+   9  2.558131e+11
+  10  2.558141e+11
+  11  2.558156e+11

@@ -141,6 +141,8 @@ def main() -> int:
     c = sub.add_parser("check")
     c.add_argument("truth")
     c.add_argument("candidates")
+    c.add_argument("--ptol", type=float, default=2e-4, help="fractional period tolerance")
+    c.add_argument("--dmtol", type=float, default=0.15, help="fractional DM tolerance")
     a = ap.parse_args()
     if a.cmd == "make":
         if a.pulsar:
@@ -153,7 +155,7 @@ def main() -> int:
         os.makedirs(os.path.dirname(os.path.abspath(a.dst)), exist_ok=True)
         make(a.src, a.dst, ps, a.seed)
         return 0
-    return check(a.truth, a.candidates)
+    return check(a.truth, a.candidates, a.ptol, a.dmtol)
 
 
 if __name__ == "__main__":

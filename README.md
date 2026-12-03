@@ -1,4 +1,12 @@
-# Image-based pulsar search around the Galactic Center
+# Galactic Center Pulsar Search
+
+A search for pulsars near Sgr A* in two parts:
+1. **Image-based selection:** compact, steep-spectrum sources in the MeerKAT mosaic (below).
+2. **Pulsation search:** public Parkes UWL data on the best candidate (T2b), searched with
+   PRESTO (acceleration, FFA and single-pulse searches) and checked with injected test pulsars
+   (see [Parkes pulsation search](#parkes-pulsation-search-on-t2b-streaming)).
+
+## Image-based selection
 
 Find compact, steep-spectrum radio sources near Sgr A* in the public MeerKAT
 1.28 GHz Galactic Center mosaic (Heywood et al. 2022). These sources are

@@ -104,3 +104,42 @@ def test_ffa_grouping():
           {"p": 3.0, "snr": 8, "w": 3, "dm": 100}]
     g = f.group(pk, 411.0)
     assert len(g) == 2 and g[0]["hits"] == 2 and g[0]["dm"] == 2200
+
+
+def test_single_pulse_grouping(tmp_path):
+    rng = np.random.default_rng(3)
+    lines = []
+    # a dispersed burst at t=100 s peaking at DM 1780, fading on both sides
+    for dm in np.arange(1700, 1860, 2.45):
+        lines.append((dm, 12 - abs(dm - 1780) / 12, 100.0 + (dm - 1780) * 1e-4, 8))
+    # terrestrial burst at t=200 s, brightest at DM 0
+    for dm in np.arange(0, 300, 5.0):
+        lines.append((dm, 15 - dm / 30, 200.0, 4))
+    # broadband junk at t=300 s at every DM
+    for dm in np.arange(0, 3000, 10.0):
+        lines.append((dm, 9.0, 300.0, 30))
+    # isolated noise
+    lines += [(rng.uniform(0, 3000), 7.2, t, 1) for t in (50.0, 400.0)]
+    f = tmp_path / "x_DM0.00.singlepulse"
+    f.write_text("# DM Sigma Time(s) Sample Downfact\n" +
+                 "\n".join(f"{a:.2f} {b:.2f} {c:.6f} 0 {d}" for a, b, c, d in lines))
+    ev = ps.read_singlepulse(str(tmp_path))
+    plan = [{"lodm": 0.0, "step": 1.0, "numdms": 3000, "ds": 2}]
+    g = ps.group_pulses(ev, plan, 0.256, 7.0)
+    kinds = {round(x["t"]): x["kind"] for x in g}
+    assert kinds[100] == "candidate" and kinds[200] == "terrestrial (reaches DM~0)"
+    assert kinds[300] == "broadband interference"
+    best = [x for x in g if round(x["t"]) == 100][0]
+    assert abs(best["dm"] - 1780) < 3 and abs(best["width_ms"] - 8 * 0.256 * 2) < 1e-6
+
+
+def test_single_pulse_split_by_dm(tmp_path):
+    # a GC pulse at DM 1800 at the same moment as low-DM interference must stay separate
+    lines = [(dm, 14 - dm / 40, 500.0, 4) for dm in np.arange(0, 400, 2.0)]
+    lines += [(dm, 9 - abs(dm - 1800) / 20, 500.05, 30) for dm in np.arange(1760, 1842, 2.45)]
+    f = tmp_path / "y_DM0.00.singlepulse"
+    f.write_text("\n".join(f"{a:.2f} {b:.2f} {c:.6f} 0 {d}" for a, b, c, d in lines))
+    g = ps.group_pulses(ps.read_singlepulse(str(tmp_path)), [{"lodm": 0.0, "step": 1.0, "numdms": 3000, "ds": 2}],
+                        0.256, 7.0)
+    gc = [x for x in g if x["dm"] > 1000]
+    assert len(gc) == 1 and gc[0]["kind"] == "candidate" and abs(gc[0]["dm"] - 1800) < 3

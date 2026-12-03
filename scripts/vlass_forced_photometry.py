@@ -52,7 +52,7 @@ LABELS = {
 def http_get(url: str, tries: int = 3, timeout: int = 120) -> bytes:
     for i in range(tries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "Image_pulsar_search/1.0"})
+            req = urllib.request.Request(url, headers={"User-Agent": "Galactic_Center_Pulsar_Search/1.0"})
             return urllib.request.urlopen(req, timeout=timeout).read()
         except Exception as e:  # noqa: BLE001
             if i == tries - 1:

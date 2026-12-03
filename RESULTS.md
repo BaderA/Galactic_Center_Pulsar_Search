@@ -312,6 +312,80 @@ DM 0-3000, FFT search with red-noise removal, zmax 0, sift, prepfold.
   on the FFA pass (`scripts/ffa_search.py`). Pulsars with low pulsed fractions or intermittent
   emission would also escape.
 
+- **Full search, all 82 files (80.2 min, zmax 0, DM 0-3000, 2026-12-02):** 37,321 raw candidates ->
+  775 after sifting; top 30 folded. **No convincing pulsar.**
+  - Most of the strongest are terrestrial: exact clock-related periods (10.000, 1.3333, 35.000,
+    8.3333, 32.000, 3.000, 400.0, 250.0, 56.000 ms; 17.778, 5.7143, 1.8182, 12.308, 11.034 ms =
+    56.25, 175, 550, 81.25, 90.625 Hz), the 1906 Hz signal, and second-scale signals whose folds
+    peak at DM 0 (3.736 s, 4.359 s, 3.113 s, 40.76 ms).
+  - Weak, not obviously terrestrial, all about 4.3 sigma in the fold before trials (expected from
+    noise given ~6,000 DMs x ~10^7 frequencies): **1.16679 ms, DM 597.9** (fold chi2 10.1, but only
+    5 profile bins and no clear signal in phase-vs-frequency); **1.99264 ms, DM 918.4** (chi2 6.7,
+    grows steadily with time; 501.85 Hz, close to but not exactly 500 Hz); 3.65581 ms DM 907;
+    2.65560 ms DM 2948 (at the edge of the DM range). None stands out from the noise.
+  - **Watch list re-folded over 80 min:** 4.1419 ms / DM 1839 fell from chi2 5.3 (9.8 min) to 3.7,
+    and its best DM wandered to 1859; 1.6709 ms / DM 745 fell from 7.7 to 5.2. A real pulsar would
+    have grown ~2.8x. **Both were noise.**
+  - The only way to test the 4.3-sigma ones properly is an independent observation (e.g. PX600
+    GC_A00 2020, or P991 Gm0420/Gm0840), folded at the same period and DM.
+
+- **Binary-pulsar pass (zmax 100, DM 1000-2500, 80 min):** 391 sifted candidates, top 30 folded. The
+  strongest are again exact clock periods (20.000, 35.000, 16.667, 7.500, 5.7143, 4.4444, 3.6364 ms)
+  with zero fitted acceleration, plus the DM-0 second-scale signals. Best non-terrestrial-looking:
+  **8.64094 ms, DM 1432** (fold 6.3 sigma, a = -3.8 m/s^2) and **6.29051 ms, DM 1649** (6.1 sigma,
+  a = -3.8 m/s^2); several more at 5.2-6.0 sigma. Their accelerations are spread from -12 to +3 m/s^2,
+  so two matching values among ~30 is not unusual. Given the search's size, ~6-sigma folds are
+  consistent with noise; only an independent observation could confirm either.
+- **FFA, first attempt (0.5-10 s):** not usable. A fixed S/N 7 cut was exceeded at every DM by
+  wide-pulse trials driven by slow gain drifts; all 22 grouped candidates fold best at DM 0. Fixed:
+  zero-DM filtering (`prepsubband -zerodm`, which subtracts the mean of all channels from each
+  sample) and riptide's `find_peaks` dynamic threshold. Must be re-validated with the injected file.
+
+- **FFA, fixed (zero-DM filter + riptide find_peaks), 2026-12-03:** validated on the injected file
+  (planted 1.2345 s pulsar recovered at S/N 13.5, DM 2197.7; the 137 ms one at 4x its period).
+  On the full 80 min: 14 candidates, 11 at round or clock-multiple periods (500, 525, 560, 580, 640,
+  800, 960, 1500, 3000, 4500, 6000 ms). The other three were checked:
+  - 505.71 ms (DM 2661) and 509.59 ms (DM 2862): re-fold chi2 2.3 and 2.6, best DM wandered by 450 and
+    80 units -> noise.
+  - 5009.6 ms (DM 2788): zero-DM-filtered fold at its own DM gave chi2 1.53, vs 2.05 at a control
+    DM of 1500 -> noise (the plain fold is dominated by slow drift at this period and peaks at DM 0).
+
+- **Single-pulse search (2026-12-03):** PRESTO `single_pulse_search.py` on all 5,850 DM trials,
+  boxcars up to 50 ms. 4.66 million events above 6 sigma (far more than Gaussian noise would give,
+  i.e. the data are dominated by interference), 6,539 groups above 7 sigma after grouping by time and
+  DM. In the Galactic Center window (DM 1500-2100) the brightest pulse-like group is 9.5 sigma
+  and none is credible:
+  - The brightest ones occur at the same instant as groups at very different DMs (t = 2411.7-2412.3 s at
+    DM 1159-1887; t = 375.83 s at DM 839, 1081, 1705, 1936; t = 1812.98 s at DM 1611 and 1747 plus a
+    terrestrial group; t = 948.4 s and 3462.9 s each at two DMs). A real dispersed pulse peaks at
+    one DM; a burst seen at many DMs at once is interference.
+  - Most have widths at or near the largest boxcar (36-46 ms), typical of slow baseline changes.
+  - Rough limit (radiometer equation, Tsys 30-80 K, G ~0.7 K/Jy, ~1.7 GHz usable, T2b 1.4' off axis):
+    no 10-ms-wide pulse brighter than ~75-200 mJy peak at 2-4 GHz during the 80 min.
+  Also note an artificial excess of events just above DM 1017, where the search starts averaging
+  pairs of samples.
+
+### Parkes Gm1260-0727 search: conclusion
+No pulsar was found at T2b in 80 min of Parkes UWL data (1953-4031 MHz) with any of the four searches
+(FFT zmax 0 over DM 0-3000; FFT zmax 100 over DM 1000-2500; FFA 0.5-10 s; re-folds of every weak
+candidate). The pipeline was shown to work by recovering planted pulsars. Taken with the sensitivity
+estimate above, if T2b's ~0.36 mJy (3 GHz) were mostly pulsed it would have been detected unless it is
+(a) a fast pulsar (P < ~50 ms) behind strong Galactic Center scattering, (b) a binary with acceleration
+beyond the zmax 100 range or with a short orbit, (c) intermittent or nulling during this 2019 epoch, or
+(d) mostly unpulsed (low pulsed fraction / beamed away). Unexplored: P < ~3 ms at DM ~1800 (channel
+width) and jerk searches. A single-pulse search (above) found no credible dispersed bursts either.
+
+- **Split-half test of the two ~6-sigma binary candidates (2026-12-03):** each half of the 80 min
+  folded separately (prepfold search around the candidate). 8.641 ms: first half 5.3 sigma at DM 1432,
+  second half 4.2 sigma at DM **1479**. 6.291 ms: 5.3 sigma at DM 1648, then 4.2 sigma at DM **1630**.
+  A real pulsar would keep its DM to within a few units (the full-data DM curves are ~5 units wide;
+  a 17-47 unit error smears the pulse by 13-37 ms, more than the period). Both are noise.
+- **No independent observation is as good as the one searched:** of 87 Parkes search-mode
+  observations within 7' of T2b (`pulsar_data/parkes/obs_near_T2b.json`), all except the P991
+  Gm1260-0727 set point 3.4' or more from T2b (best: PX600 GC_A00, 2020, 3 x 21 min per day), which
+  roughly halves the sensitivity at 2-4 GHz. They could confirm a strong pulsar but not test a
+  6-sigma one, so they were not downloaded.
+
 ### Bottom line of the cross-match
 None of the 7 MeerKAT candidates is a known pulsar or a previously published pulsar candidate.
 T2b is the strongest: compact, steep, variable at 5.5 GHz (Zhao+2020 GCCR060), no X-ray source,
