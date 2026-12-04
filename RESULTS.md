@@ -226,6 +226,22 @@ env_*.png panels negative x is east.
   noise ~0.25 mJy, T2b would need > ~50% circular polarization to show up (pulsars typically
   ~8-10%). The Pritchard+2021 catalogue isn't on the available VizieR mirror anyway.
 
+### Related surveys found (2026-12-03)
+- **Effelsberg 4-8 GHz survey of the inner 10 pc (Desvignes et al. 2026, A&A 706, A113; arXiv:2507.08534):**
+  37 pointings (centre on the magnetar plus rings of 6, 12, 18; 1.55' beam at 8 GHz), 1 h each, full Stokes,
+  covering ~4.2' radius around Sgr A*. T2b (3.4' from the magnetar) lies inside the covered region, probably
+  in the outer ring (exact beam not checked; positions only in their Fig. 1). Limits ~1.7-2.8 mJy kpc^2
+  for P >~ 50 ms, i.e. ~25-41 uJy at 8.25 kpc, versus T2b's 130 uJy at 5.5 GHz (2019, variable). No new
+  pulsar; "several weak" periodicity candidates (not listed) and a tentative single pulse at DM ~4550.
+  They state the survey is not sensitive to millisecond pulsars. So a non-MSP T2b with most of its flux
+  pulsed is now disfavoured at 1.9-4 GHz (this work) and at 4-8 GHz (theirs), unless intermittent or
+  fainter in their epoch.
+- **MeerKAT bulge image-based searches (Frail et al. 2024; Sengar et al. 2025):** select on circular
+  polarization; known pulsars have median |V|/I ~8-10% while AGN cores and star-forming regions show
+  <~0.5%. Their mosaics do not cover |b| < ~1 deg, so T2b was never examined this way.
+- **MeerKAT GC raw data:** GC23 (capture block 1528480450, 2018-06-08, 10.8 h, full polarization, 3C286
+  observed) has T2b 6.0' from the pointing centre. Restage from tape requested 2026-12-03.
+
 ### Deep X-ray limit at T2b (Chandra, Zhu, Li & Morris 2018; 2026-12-03)
 The ultradeep catalogue (~4.5 Ms of Chandra data, inner 500" of the Galactic Center; T2b is 204"
 from Sgr A*, inside the inner 250" where sensitivity is best) reaches an intrinsic 2-10 keV
