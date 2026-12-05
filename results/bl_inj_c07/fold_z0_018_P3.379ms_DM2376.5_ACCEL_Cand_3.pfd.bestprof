@@ -1,0 +1,37 @@
+# Input file       =  injected_ge4200.fil
+# Candidate        =  ACCEL_Cand_3
+# Telescope        =  GBT
+# Epoch_topo       =  58702.220243055555
+# Epoch_bary       =  N/A
+# T_sample         =  0.000349525
+# Data Folded      =  768000
+# Data Avg         =  1493619.48416383 
+# Data StdDev      =  2751.91735209051 
+# Profile Bins     =  10
+# Profile Avg      =  114709954532.275 
+# Profile StdDev   =  762633.707528187 
+# Reduced chi-sqr  =  3.055
+# Prob(Noise)      <  0.00611   (~2.5 sigma)
+# Best DM          =  2382.173
+# P_topo (ms)      =  3.37878150639428  +/- 7.81e-06
+# P'_topo (s/s)    =  -1.26742972077329e-10 +/- 2.25e-10
+# P''_topo (s/s^2) =  0                 +/- 5.44e-12
+# P_bary (ms)      =  N/A
+# P'_bary (s/s)    =  N/A
+# P''_bary (s/s^2) =  N/A
+# P_orb (s)        =  N/A
+# asin(i)/c (s)    =  N/A
+# eccentricity     =  N/A
+# w (rad)          =  N/A
+# T_peri           =  N/A
+######################################################
+   0  1.147091e+11
+   1  1.147108e+11
+   2  1.147108e+11
+   3  1.147112e+11
+   4  1.147103e+11
+   5  1.147109e+11
+   6  1.147101e+11
+   7  1.147096e+11
+   8  1.147085e+11
+   9  1.147081e+11

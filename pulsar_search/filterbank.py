@@ -41,30 +41,50 @@ def write_header(path: str, *, source: str, ra: str, dec: str, tstart_mjd: float
     return len(h)
 
 
-def read_header(path: str) -> tuple[dict, int]:
+_INTS = {"telescope_id", "machine_id", "data_type", "barycentric", "pulsarcentric", "nbits", "nifs",
+         "nchans", "nbeams", "ibeam", "nsamples", "nbins", "npuls"}
+_STRS = {"rawdatafile", "source_name"}
+
+
+def parse_header(fh) -> tuple[dict, int]:
+    """Parse a SIGPROC header from an open binary file object (any SIGPROC writer, incl. Breakthrough
+    Listen's). Returns (header dict, header length in bytes)."""
     hdr = {}
+    start = fh.tell()
+
+    def rs():
+        n = struct.unpack("<i", fh.read(4))[0]
+        if not 0 <= n < 1000:
+            raise ValueError("corrupt SIGPROC header")
+        return fh.read(n).decode()
+    if rs() != "HEADER_START":
+        raise ValueError("not a SIGPROC file")
+    while True:
+        k = rs()
+        if k == "HEADER_END":
+            return hdr, fh.tell() - start
+        if k in _INTS:
+            hdr[k] = struct.unpack("<i", fh.read(4))[0]
+        elif k in _STRS:
+            hdr[k] = rs()
+        else:
+            hdr[k] = struct.unpack("<d", fh.read(8))[0]
+
+
+def read_header(path: str) -> tuple[dict, int]:
     with open(path, "rb") as fh:
-        def rs():
-            n = struct.unpack("<i", fh.read(4))[0]
-            return fh.read(n).decode()
-        if rs() != "HEADER_START":
-            raise ValueError("not a SIGPROC file")
-        ints = {"telescope_id", "machine_id", "data_type", "barycentric", "nbits", "nifs", "nchans"}
-        strs = {"rawdatafile", "source_name"}
-        while True:
-            k = rs()
-            if k == "HEADER_END":
-                return hdr, fh.tell()
-            if k in ints:
-                hdr[k] = struct.unpack("<i", fh.read(4))[0]
-            elif k in strs:
-                hdr[k] = rs()
-            else:
-                hdr[k] = struct.unpack("<d", fh.read(8))[0]
+        return parse_header(fh)
+
+
+DTYPES = {8: np.uint8, 16: np.uint16, 32: np.float32}
 
 
 def open_data(path: str):
-    """Memory-map the data as (nsamples, nchans) uint8 (channel 0 = fch1)."""
+    """Memory-map the data as (nsamples, nchans) (channel 0 = fch1); uint8, uint16 or float32 by nbits."""
     hdr, hl = read_header(path)
-    n = (os.path.getsize(path) - hl) // hdr["nchans"]
-    return hdr, np.memmap(path, dtype=np.uint8, mode="r", offset=hl, shape=(n, hdr["nchans"]))
+    dt = np.dtype(DTYPES[hdr.get("nbits", 8)])
+    nifs = hdr.get("nifs", 1)
+    if nifs != 1:
+        raise ValueError(f"{nifs} IFs/polarizations; only total intensity (nifs=1) is supported")
+    n = (os.path.getsize(path) - hl) // (hdr["nchans"] * dt.itemsize)
+    return hdr, np.memmap(path, dtype=dt, mode="r", offset=hl, shape=(n, hdr["nchans"]))

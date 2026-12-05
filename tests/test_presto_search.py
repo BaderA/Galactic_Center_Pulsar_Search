@@ -143,3 +143,32 @@ def test_single_pulse_split_by_dm(tmp_path):
                         0.256, 7.0)
     gc = [x for x in g if x["dm"] > 1000]
     assert len(gc) == 1 and gc[0]["kind"] == "candidate" and abs(gc[0]["dm"] - 1800) < 3
+
+
+def test_trim_float32_to_8bit():
+    """32-bit float input (BL 0001 products) is scaled per channel to 8-bit: a channel whose power is
+    1e6 x another's must end up with the same spread, and a pulse in a faint channel must survive."""
+    with tempfile.TemporaryDirectory() as t:
+        src, dst = os.path.join(t, "a.fil"), os.path.join(t, "b.fil")
+        hl = write_header(src, source="T", ra="17:45:36.2", dec="-29:04:53.8", tstart_mjd=58563.7,
+                          tsamp=256e-6, fch1=FCH1, foff=FOFF, nchans=NCH)
+        raw = open(src, "rb").read()
+        key = (5).to_bytes(4, "little") + b"nbits"
+        i = raw.index(key) + len(key)
+        open(src, "wb").write(raw[:i] + (32).to_bytes(4, "little") + raw[i + 4:])
+        rng = np.random.default_rng(0)
+        n = 6000
+        level = np.logspace(0, 6, NCH).astype(np.float32)          # bandpass over 6 decades
+        d = level * (1 + 0.01 * rng.standard_normal((n, NCH)).astype(np.float32))
+        d[::100, 5] += level[5] * 0.05                              # 5-sigma spikes in the faintest channels
+        d[:, 7] = 3.0                                               # a dead (constant) channel
+        with open(src, "ab") as fh: fh.write(d.astype(np.float32).tobytes())
+        ps.trim_copy(src, dst, 1280, chunk_rows=777)
+        hdr, x = open_data(dst)
+        x = np.asarray(x)
+        assert hdr["nbits"] == 8 and hdr["nchans"] == 1280 and x.shape == (n, 1280) and x.dtype == np.uint8
+        sd = x[:, 10:1280].astype(float).std(0)
+        assert np.all(np.abs(sd / 20 - 1) < 0.1)                    # equal spread in every live channel
+        assert abs(np.median(x[:, 100]) - 128) <= 1
+        assert np.all(x[:, 7] == 128)
+        assert x[::100, 5].mean() > 128 + 4 * 20                    # spikes kept

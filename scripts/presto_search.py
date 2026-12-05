@@ -155,21 +155,49 @@ def parse_bands(text: str) -> list[tuple[float, float]]:
     return out
 
 
+def _set_int(raw_hdr: bytes, name: str, value: int) -> bytes:
+    key = len(name).to_bytes(4, "little") + name.encode()
+    i = raw_hdr.index(key) + len(key)
+    return raw_hdr[:i] + int(value).to_bytes(4, "little") + raw_hdr[i + 4:]
+
+
+def channel_scaling(data, keep: int, nblocks: int = 8, rows: int = 2048):
+    """Robust per-channel median and sigma from blocks spread through the file (float data)."""
+    n = data.shape[0]
+    starts = np.linspace(0, max(n - rows, 0), nblocks).astype(int)
+    sample = np.concatenate([np.asarray(data[s:s + rows, :keep], dtype=np.float32) for s in starts])
+    p16, med, p84 = np.percentile(sample, [16, 50, 84], axis=0)
+    sig = (p84 - p16) / 2
+    return med.astype(np.float32), sig.astype(np.float32)
+
+
 def trim_copy(src: str, dst: str, keep: int, chunk_rows: int = 1 << 16, zap: list[int] | None = None) -> None:
     """Copy the first `keep` channels (highest frequencies) of a SIGPROC file.
-    Channels in `zap` are replaced by the mid level (128) so they carry no signal."""
+    Channels in `zap` are replaced by the mid level (128) so they carry no signal.
+    32-bit float input (e.g. Breakthrough Listen 0001 products) is written as 8-bit, each channel
+    scaled to 128 + 20 * (x - median) / sigma: raw float power differs by orders of magnitude
+    across the band, and unscaled it lets a few bright channels dominate the dedispersed series."""
     hdr, data = open_data(src)
     with open(src, "rb") as fh:
         raw_hdr = fh.read(read_header(src)[1])
-    key = len(b"nchans").to_bytes(4, "little") + b"nchans"
-    i = raw_hdr.index(key) + len(key)
-    raw_hdr = raw_hdr[:i] + int(keep).to_bytes(4, "little") + raw_hdr[i + 4:]
+    raw_hdr = _set_int(raw_hdr, "nchans", keep)
+    to8 = data.dtype != np.uint8
+    if to8:
+        med, sig = channel_scaling(data, keep)
+        dead = ~(sig > 0)
+        sig[dead] = 1.0
+        raw_hdr = _set_int(raw_hdr, "nbits", 8)
+        chunk_rows = min(chunk_rows, 8192)
+        log(f"    32-bit -> 8-bit, per-channel scaling ({int(dead.sum())} dead channels set to 128)")
     tmp = dst + ".part"
     with open(tmp, "wb") as out:
         out.write(raw_hdr)
         n = data.shape[0]
         for s in range(0, n, chunk_rows):
             block = np.array(data[s:s + chunk_rows, :keep])
+            if to8:
+                block = np.clip(np.rint(128 + 20 * (block - med) / sig), 0, 255).astype(np.uint8)
+                block[:, dead] = 128
             if zap:
                 block[:, zap] = 128
             out.write(block.tobytes())
@@ -393,14 +421,15 @@ def main() -> int:
     hdr, hl = read_header(args.fil)
     keep = channel_plan(hdr["fch1"], hdr["foff"], hdr["nchans"], args.fmin, args.nsub)
     flo = hdr["fch1"] + hdr["foff"] * (keep - 1)
-    nsamp = (os.path.getsize(args.fil) - hl) // hdr["nchans"]
+    bps = hdr.get("nbits", 8) / 8                          # bytes per sample (8-bit or 32-bit float)
+    nsamp = int((os.path.getsize(args.fil) - hl) // (hdr["nchans"] * bps))
     log(f"input: {hdr['nchans']} ch, {hdr['tsamp'] * 1e6:.0f} us, {nsamp * hdr['tsamp'] / 60:.1f} min")
     log(f"keeping {keep} channels, {flo:.0f}-{hdr['fch1']:.0f} MHz "
         f"({keep * nsamp / 1e9:.1f} GB on the Linux disk)")
     zap = zap_channels(hdr["fch1"], hdr["foff"], keep, parse_bands(args.zap))
     if zap:
         log(f"blanking {len(zap)} channels in {args.zap} MHz")
-    trim_key = [os.path.getmtime(args.fil), args.fmin, args.zap]
+    trim_key = [os.path.getmtime(args.fil), args.fmin, args.zap] + (["to8bit-v1"] if hdr.get("nbits", 8) != 8 else [])
     # The upper-band copy and mask are shared by every search mode (zmax 0, zmax 100, FFA),
     # so their bookkeeping lives in one shared file; each mode's own state just records
     # which copy its finished batches belong to.

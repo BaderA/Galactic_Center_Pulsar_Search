@@ -1,0 +1,39 @@
+# single-pulse search: 2310632 events >= 6.0 sigma; 33 groups >= 7.0 sigma
+# rank  sigma   time_s     DM   width_ms  nDM   DM_range        kind
+## pulse-like groups ('candidate'): 1, brightest 150
+    1   7.10    92.378  2545.28    34.95     5   2514.2-2549.2   candidate
+## Galactic Center DM window 1500-2100, pulse-like, brightest 50
+## all groups, brightest 100
+    1  21.67    18.870   263.84    34.95 158101      0.0-2999.2   broadband interference
+    2  21.53   284.871   279.36    34.95 52152      1.9-2999.2   broadband interference
+    3  20.46   115.114   242.50    34.95 215635      0.0-2999.2   broadband interference
+    4  19.77   149.589   195.94    34.95 200947      0.0-2999.2   broadband interference
+    5  19.45   291.967   285.18    34.95 39014      0.0-2999.2   broadband interference
+    6  19.25    97.655   205.64    24.47 29701      0.0-2999.2   broadband interference
+    7  19.14   190.010   131.92    24.47 36619      0.0-2999.2   broadband interference
+    8  19.09   270.724   197.88    34.95 67093      0.0-2999.2   broadband interference
+    9  18.87   219.841   203.70    34.95 73144      0.0-2999.2   broadband interference
+   10  18.69   204.482   261.90    34.95 101936      0.0-2999.2   broadband interference
+   11  18.39   213.618   279.36    24.47 32953      0.0-2999.2   broadband interference
+   12  18.32    52.173   139.68    34.95 12074      0.0-2999.2   broadband interference
+   13  18.23    69.937   104.76    15.73 67201      0.0-2999.2   broadband interference
+   14  17.93   231.232   587.82    34.95 33990      0.0-2999.2   broadband interference
+   15  17.70    88.968   217.28    34.95 56142      0.0-2999.2   broadband interference
+   16  17.18   297.315   267.72    34.95 20917      1.9-2999.2   broadband interference
+   17  17.16   261.278   719.74    34.95 52211      0.0-2999.2   broadband interference
+   18  16.72    77.850   259.96    34.95 21482      0.0-2999.2   broadband interference
+   19  16.65    54.154   254.14    34.95 16997      1.9-2999.2   broadband interference
+   20  16.15   250.347   252.20    24.47 38539      0.0-2999.2   broadband interference
+   21  15.93   242.501   298.76    34.95 38050      0.0-2999.2   broadband interference
+   22  15.84    80.932   395.76    34.95 15482      1.9-2999.2   broadband interference
+   23  15.78    42.999   325.92    15.73 48240      0.0-2999.2   broadband interference
+   24  15.78   148.747   772.12    34.95 40513      0.0-2999.2   broadband interference
+   25  15.45    38.551   271.60    34.95 63483      0.0-2999.2   broadband interference
+   26  15.43    59.563   259.96    24.47 22980      0.0-2999.2   broadband interference
+   27  14.90   245.885   448.14    34.95  5500      5.8-2999.2   broadband interference
+   28  14.61    98.332   417.10    24.47  8865      1.9-2902.2   broadband interference
+   29  13.65    41.425   211.46    34.95  3481     23.3-2999.2   broadband interference
+   30  13.41    92.634   388.00    34.95  5120      7.8-2335.8   broadband interference
+   31   7.19    92.380  2446.34    34.95     3   2446.3-2454.1   peak at edge of its DM range
+   32   7.10    92.378  2545.28    34.95     5   2514.2-2549.2   candidate
+   33   7.01    99.362  2977.90    34.95     1   2977.9-2977.9   single DM trial only

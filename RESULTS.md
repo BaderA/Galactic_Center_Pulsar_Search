@@ -417,6 +417,58 @@ width) and jerk searches. A single-pulse search (above) found no credible disper
   roughly halves the sensitivity at 2-4 GHz. They could confirm a strong pulsar but not test a
   6-sigma one, so they were not downloaded.
 
+### Breakthrough Listen GBT C-band search of T2b (2026-12-04)
+Public BL Galactic Center survey data (Gajjar et al. 2021), high-time-resolution product
+(`*.gpuspec.8.0001.fil`: 8-bit, 13312 x 0.366 MHz channels, 349.5 us, 3564-8439 MHz, 5 min per scan).
+Searched 4174-8439 MHz (`--fmin 4200`, 11648 channels), DM 0-3000 in 1547 trials (step 1.94,
+no downsampling), FFT zmax 0, 16 harmonics, top 30 folded.
+
+| Scan | Start (UTC) | Offset from T2b | Relative gain at 6 GHz | Result |
+|------|-------------|-----------------|------------------------|--------|
+| C08_0043 | 2019-08-10 02:29:18 | 0.04' | ~1.00 | no pulsar (FFT + single pulse) |
+| C08_0045 | 2019-08-10 02:39:37 | 0.47' | ~0.91 | no pulsar (FFT) |
+| C07_0027 | 2019-08-07 05:17:09 | 0.53' | ~0.88 | no pulsar (FFT + single pulse) |
+
+- **C08_0043:** 5 of 30 folds refold to DM 0 (47.15, 53.98, 75.80, 120.97, 208.17 ms, prepfold
+  sigma 119-160; #1 at 75.77 ms appeared in 589 DM trials). The two next-strongest (53.30 and
+  58.24 ms, ~22 sigma) drift to the low edge of the fold's DM range (463, 510), sit in two
+  frequency blocks (4.3-4.8 and 7.5-8 GHz) with no dispersion sweep, and are patchy in time:
+  periodic interference. All others are <= 11.6 sigma with best DM hundreds of units off.
+- **C08_0045:** 12 of 30 folds go to DM 0 or drift to low DM (75.76 ms again, plus 1235, 21.07,
+  31.10, 137.1 ms and others); the rest are <= 11 sigma with wandering DM. No period appears in
+  both scans at a consistent DM (closest: 20.63 / 20.61 ms at DM 2617 / 2060, both ~2.5 sigma).
+- **C07_0027 (32-bit `0001` product):** raw float power varies by large factors across the band
+  and PRESTO sums channels unweighted, so a first run was dominated by a few bright channels
+  (superseded, `results/bl_c07_0027/superseded_32bit_unscaled/`). `presto_search.py` now converts
+  32-bit input to 8-bit while trimming, each channel scaled to 128 + 20 x (x - median) / sigma.
+  Rerun: 9 of 30 folds go to DM 0 (76.11, 35.61, 175.05, 50.98 ms, ...) or drift hundreds of DM
+  units low (12.06 ms 20 sigma -> DM 95; 40.11 ms 17 sigma -> DM 278; 19.34 ms 16 sigma -> DM 230);
+  the rest are <= 5.2 sigma. No period matches either 2019-08-10 scan. Single pulses: 30 of 33
+  groups broadband; 3 weak (7.0-7.2 sigma) at DM 2446-2978, none in DM 1500-2100.
+  Injection on the scaled copy: 4.7 / 11.3 / 53.7 ms recovered at sigma 8.1 / 11.4 / 9.6 (same
+  as C08_0043's 8.5 / 11.0 / 9.8); 2.1 ms, found at 6.7 sigma in C08_0043, fell just below the
+  threshold here; 333 ms and 1.37 s missed again. The scaled 32-bit data yields fewer weak
+  accelsearch candidates (1259 of 1547 trials had any) but the same sensitivity.
+- **Single-pulse search (C08_0043, >= 7 sigma):** 15 groups: 9 broadband (every DM 0-3000),
+  3 reaching DM ~0, 2 "candidates" at 0.37 s and 1.73 s (start-of-scan, maximum width 35 ms,
+  DM 2480 / 2860 near the top of the range) and 1 at the edge of its DM range. None in the
+  Galactic Center window DM 1500-2100.
+- **Injection test (C08_0043, injected S/N 15 each):** recovered 2.1 ms (DM 1500, sigma 6.7),
+  4.7 ms (DM 1800, 8.5, as 2nd harmonic), 11.3 ms (DM 1100, 11.0), 53.7 ms (DM 2000, 9.8);
+  missed 333 ms and 1370 ms (red noise in a 5-min scan). Recovered sigma is about half the
+  injected S/N, so the threshold corresponds to an injected S/N of about 12.
+- **Sensitivity** (radiometer equation, injected S/N 12, G = 2 K/Jy, Tsys ~35 K including
+  Galactic Center sky, 4.02 GHz usable, 300 s, 5% duty): unscattered P = 5 / 10 / 50 ms:
+  ~42 / 35 / 31 uJy (C08_0043), ~46 / 38 / 34 uJy (C08_0045). With magnetar-like scattering
+  (tau ~1.2 ms at 6.3 GHz): 5 ms ~79 uJy, 10 ms ~53 uJy; P ~2 ms is smeared out. Tsys and
+  scattering are estimates; treat these as factor-~1.5 numbers.
+
+**C-band conclusion:** T2b's expected ~110 uJy at 6 GHz would have been seen if more than about
+30-40% of it were pulsed, for periods 5-100 ms even with magnetar-like scattering. This closes
+most of the "scattered millisecond pulsar" gap left by Parkes, on two separate days. What remains: P <~ 3 ms with strong
+scattering, slow pulsars (P >~ 0.3 s, poorly covered by a 5-min FFT), tight binaries (zmax 0
+only), intermittent emission on both days (2019-08-07 and 08-10), or a low pulsed fraction / beam pointing away.
+
 ### Bottom line of the cross-match
 None of the 7 MeerKAT candidates is a known pulsar or a previously published pulsar candidate.
 T2b is the strongest: compact, steep, variable at 5.5 GHz (Zhao+2020 GCCR060), no X-ray source,

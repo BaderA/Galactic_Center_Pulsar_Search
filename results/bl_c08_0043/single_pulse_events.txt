@@ -1,0 +1,22 @@
+# single-pulse search: 2246831 events >= 6.0 sigma; 15 groups >= 7.0 sigma
+# rank  sigma   time_s     DM   width_ms  nDM   DM_range        kind
+## pulse-like groups ('candidate'): 2, brightest 150
+    1  14.20     0.366  2479.32    34.95   410   2339.6-2731.5   candidate
+    2  14.18     1.730  2861.50    34.95   157   2801.4-2999.2   candidate
+## Galactic Center DM window 1500-2100, pulse-like, brightest 50
+## all groups, brightest 100
+    1  20.74    56.449   316.22    34.95 22776      0.0-2999.2   broadband interference
+    2  20.71   280.497   128.04    24.47 65556      0.0-2999.2   broadband interference
+    3  20.29   144.353   184.30    34.95 285103      0.0-2999.2   broadband interference
+    4  19.96   218.316   194.00    34.95 451807      0.0-2999.2   broadband interference
+    5  19.47    45.180   180.42    34.95 187912      0.0-2999.2   broadband interference
+    6  19.42    11.062   283.24    34.95 81809      0.0-2999.2   broadband interference
+    7  19.30    65.185   221.16    34.95 281431      0.0-2999.2   broadband interference
+    8  18.92   293.060   192.06    24.47 59342      0.0-2999.2   broadband interference
+    9  16.83    63.050   194.00    34.95 23630      0.0-2999.2   broadband interference
+   10  16.20     1.036    87.30    24.47   116      0.0-87.3     terrestrial (reaches DM~0)
+   11  14.77     2.373   170.72    34.95   580      0.0-310.4    terrestrial (reaches DM~0)
+   12  14.20     0.366  2479.32    34.95   410   2339.6-2731.5   candidate
+   13  14.18     1.730  2861.50    34.95   157   2801.4-2999.2   candidate
+   14  10.85     0.298   149.38    24.47   603      0.0-516.0    terrestrial (reaches DM~0)
+   15   9.29     0.720  2339.64    34.95   252   2339.6-2683.0   peak at edge of its DM range

@@ -1,0 +1,33 @@
+# Input file       =  spliced_blc40414243444546o7o0515253545556o7o0616263646566o7o071727374757677_guppi_58702_19029_BLGCsurvey_Cband_C07_0027.gpuspec.0001_ge4200.fil
+# Candidate        =  ACCEL_Cand_1
+# Telescope        =  GBT
+# Epoch_topo       =  58702.220243055555
+# Epoch_bary       =  N/A
+# T_sample         =  0.000349525
+# Data Folded      =  768000
+# Data Avg         =  1493566.5887819  
+# Data StdDev      =  3091.81631918258 
+# Profile Bins     =  6
+# Profile Avg      =  191175980019.883 
+# Profile StdDev   =  1106161.83418167 
+# Reduced chi-sqr  =  3.442
+# Prob(Noise)      <  0.0122   (~2.3 sigma)
+# Best DM          =  596.815
+# P_topo (ms)      =  2.26875632593868  +/- 4.11e-06
+# P'_topo (s/s)    =  9.52449651460158e-11 +/- 1.19e-10
+# P''_topo (s/s^2) =  0                 +/- 2.87e-12
+# P_bary (ms)      =  N/A
+# P'_bary (s/s)    =  N/A
+# P''_bary (s/s^2) =  N/A
+# P_orb (s)        =  N/A
+# asin(i)/c (s)    =  N/A
+# eccentricity     =  N/A
+# w (rad)          =  N/A
+# T_peri           =  N/A
+######################################################
+   0  1.911779e+11
+   1  1.911779e+11
+   2  1.911741e+11
+   3  1.911742e+11
+   4  1.911755e+11
+   5  1.911763e+11

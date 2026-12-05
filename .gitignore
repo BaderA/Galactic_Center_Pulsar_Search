@@ -12,13 +12,19 @@ __pycache__/
 .idea/
 .vscode/
 
-# PRESTO data products derived from the Parkes data (large, regenerable)
+# PRESTO data products (large, regenerable)
 results/presto*/**/*.pfd
 results/presto*/**/*.ps
 results/presto*/**/*.mask
 results/presto*/**/*.stats
 results/presto*/**/*.inf
+results/bl_*/**/*.pfd
+results/bl_*/**/*.ps
+results/bl_*/**/*.mask
+results/bl_*/**/*.stats
+results/bl_*/**/*.inf
 *.log
 
 # folds from early test runs (kept locally only)
 results/presto/superseded/
+results/bl_*/superseded*/
