@@ -23,6 +23,11 @@ results/bl_*/**/*.ps
 results/bl_*/**/*.mask
 results/bl_*/**/*.stats
 results/bl_*/**/*.inf
+results/gm*/**/*.pfd
+results/gm*/**/*.ps
+results/gm*/**/*.mask
+results/gm*/**/*.stats
+results/gm*/**/*.inf
 *.log
 
 # folds from early test runs (kept locally only)

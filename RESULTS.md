@@ -463,11 +463,62 @@ no downsampling), FFT zmax 0, 16 harmonics, top 30 folded.
   (tau ~1.2 ms at 6.3 GHz): 5 ms ~79 uJy, 10 ms ~53 uJy; P ~2 ms is smeared out. Tsys and
   scattering are estimates; treat these as factor-~1.5 numbers.
 
+- **Upper band only, 6.3-8.4 GHz (2026-12-05), for fast scattered MSPs** (magnetar-like scattering
+  ~0.6 ms instead of ~1.2 ms; 403 DM trials, step 7.46): C08_0043 10 folds, C07_0027 8 folds.
+  Every fold above 5 sigma goes to DM 0 (75.77, 69.46, 12.89, 4921 ms; 32.62, 42.61, 18.40 ms);
+  the rest are <= 4.9 sigma.
+- **Acceleration search zmax 200, DM 1000-2500 (2026-12-05), for tight binaries:** C08_0043 and
+  C07_0027, 30 folds each. Strong folds are DM-0 interference (75.77, 4921, 1239, 48.43, 76.11,
+  52.74 ms) or drift hundreds of DM units low (e.g. 51.92 ms 15.5 sigma -> DM 569; 74.36 ms
+  17.4 sigma -> DM 425); the rest <= 5.5 sigma.
+- **9.866 ms at DM ~1200 in C07_0027** (rank 1 of the scaled zmax-0 search, also found by zmax 200;
+  prepfold 5.2 sigma with a DM peak that holds at 1201): the frequency-phase plot shows all of the
+  signal in the bottom 2-3 subbands (~4.17-4.3 GHz, next to the 3.7-4.2 GHz satellite downlink
+  band) and nothing above, so it is narrowband interference; it is absent from the 6.3-8.4 GHz run
+  and from the other two scans. Future C-band runs could start at 4.3 GHz.
+
 **C-band conclusion:** T2b's expected ~110 uJy at 6 GHz would have been seen if more than about
 30-40% of it were pulsed, for periods 5-100 ms even with magnetar-like scattering. This closes
 most of the "scattered millisecond pulsar" gap left by Parkes, on two separate days. What remains: P <~ 3 ms with strong
-scattering, slow pulsars (P >~ 0.3 s, poorly covered by a 5-min FFT), tight binaries (zmax 0
-only), intermittent emission on both days (2019-08-07 and 08-10), or a low pulsed fraction / beam pointing away.
+scattering, slow pulsars (P >~ 0.3 s, poorly covered by a 5-min FFT, but covered by the Parkes FFA),
+binaries beyond zmax 200, intermittent emission on both days (2019-08-07 and 08-10), or a low pulsed fraction (very broad pulse; "beam pointing away" is excluded because T2b is seen in images).
+
+### T2c: literature and archive check (2026-12-05)
+T2c = 17:45:23.02 -29:02:00.9 = G359.890-0.007, 4.0' from Sgr A*.
+- **Not a named object.** No paper or catalogue found that names or discusses it. Nearby named
+  features are unrelated: Sgr A-F (G359.90-0.06) 3.3' away, Sgr A-E X-ray wisp (G359.89-0.08)
+  4.4' away, B2 Ia supergiant S174523.1 (Mauerhan+2007) 88" away. Not among the 57 compact radio
+  sources associated with filaments in the MeerKAT mosaic (Yusef-Zadeh+2022, nearest 6.5' away),
+  not in Zhao+2020 (variables/transients), not an ATNF pulsar, not a Nord+2004 or Hyman+2019
+  candidate. The MeerKAT bulge circular-polarization searches (Frail+2024) do not reach |b| < ~1 deg.
+- **X-ray, Zhu, Li & Morris 2018 ultradeep catalogue (~4.5 Ms):** Seq 410 at 266.34598 -29.03317,
+  1.5" from T2c (position error 0.13"): 303 (+24/-32) net counts at 2-8 keV, **not detected at
+  0.5-2 keV** (absorbed, consistent with GC distance). A second source (Seq 416/417, 214 net counts)
+  is 4.3" away (= CXOU J174523.1-290205), separate. The 1.5" radio-X-ray offset is ~1.5-2x the
+  combined errors (MeerKAT position ~1" for a 4" beam at this S/N), so the match is plausible but not
+  exact; a VLA position would settle it.
+- **Pulsation data:** Parkes P991 pointing Gm0840-0000 (2019-03-13, 31 x ~1 min, UWL) is 1.6' from
+  T2c (gain ~0.84 at 3 GHz); download/reduction started 2026-12-05. The searched T2b data
+  (Gm1260-0727) contained T2c at 4.1' (gain ~0.15-0.34), a weak constraint only. GBT BL C-band scans
+  near T2b have gain < 2% at T2c.
+- **Gm0840-0000 search (2026-12-06):** 31 files, 30.3 min, 2048 ch x 256 us (no gaps, 0.3-0.5%
+  clipped), searched like the T2b data: FFT zmax 0 (DM 0-3000), zmax 100 (DM 1000-2500), FFA
+  0.5-10 s, single pulses. **No pulsar at T2c.**
+  - The strongest candidates are interference: most refold to DM ~0; many have round periods
+    (5.000, 7.500, 8.333, 20.000, 64.000, 160.000, 500.002, 999.9, 1999.6 ms); 728.756 ms (prepfold
+    97 sigma at "DM 1475") is a pure sinusoid (1 harmonic) found in 5850 DM trials, broadband with no
+    dispersion sweep, an instrumental or RFI power modulation; 609.84 ms wanders from DM 42 to 715.
+  - Remaining folds at GC DMs are <= 6.3 sigma (3.262 ms DM 1540; 11.068 ms DM 1437; 12.301 ms DM
+    2332), the level the earlier split-half tests showed to be noise. None matches a candidate in the
+    Gm1260-0727 data (which also covered T2c) at a consistent period and DM.
+  - Single pulses: 2 weak groups (7.4 sigma) in DM 1500-2100 among 876,569 events >= 6 sigma; the
+    333.2 s event appears at DM 2088, 2207 and 2532 at once (broadband interference).
+  - Limits at T2c (radiometer scaling of the T2b limits by beam gain and sqrt(time); P >~ 10 ms,
+    unscattered to weak scattering): Gm0840 ~51-153 uJy, Gm1260 ~78-235 uJy at 3 GHz, versus
+    T2c's expected ~430 uJy (1.05 mJy at 1.28 GHz, alpha -1.06). So T2c was not a pulsar with more
+    than roughly a third of its flux pulsed on 2019-03-13 or 2019-03-21, unless it is a fast MSP
+    behind strong scattering (2-4 GHz smearing is tens of ms for magnetar-like scattering), a
+    binary beyond zmax 100, or intermittent.
 
 ### Bottom line of the cross-match
 None of the 7 MeerKAT candidates is a known pulsar or a previously published pulsar candidate.
