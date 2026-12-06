@@ -519,6 +519,16 @@ T2c = 17:45:23.02 -29:02:00.9 = G359.890-0.007, 4.0' from Sgr A*.
     than roughly a third of its flux pulsed on 2019-03-13 or 2019-03-21, unless it is a fast MSP
     behind strong scattering (2-4 GHz smearing is tens of ms for magnetar-like scattering), a
     binary beyond zmax 100, or intermittent.
+- **GBT C-band, BL scan C06_0044 (2019-08-10 02:34:28 UTC, 0.61' from T2c; gain 0.88 / 0.77 / 0.66
+  at 4.5 / 6.3 / 8.0 GHz; searched 2026-12-06)**, `.gpuspec.8.0001` product, same pipeline as the T2b
+  C-band scans but starting at 4.3 GHz: FFT zmax 0 (DM 0-3000), zmax 200 (DM 1000-2500), 6.3-8.4 GHz
+  only, single pulses. **No pulsar.** Every fold above ~10 sigma refolds to DM 0 (75.77, 48.91,
+  226.1, 1037, 56.20, 145.2, 69.46 ms, ...) or drifts hundreds of DM units low (e.g. 41.55 ms 14.5
+  sigma -> DM 489); the rest are <= 9.6 sigma with drifting DM, or <= 5 sigma. Single pulses: 10
+  groups >= 7 sigma, all broadband interference; none pulse-like.
+  Limits at T2c (C08_0043 injection-calibrated limits / gain 0.77; T2c expected ~190 uJy at 6.3 GHz):
+  P = 5 / 10 / 50 ms: ~54 / 45 / 41 uJy unscattered (pulsed fraction < ~28 / 23 / 21%), ~102 / 69 /
+  43 uJy with magnetar-like scattering (< ~53 / 36 / 22%).
 
 ### Bottom line of the cross-match
 None of the 7 MeerKAT candidates is a known pulsar or a previously published pulsar candidate.

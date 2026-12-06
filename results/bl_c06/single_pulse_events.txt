@@ -1,0 +1,15 @@
+# single-pulse search: 2188278 events >= 6.0 sigma; 10 groups >= 7.0 sigma
+# rank  sigma   time_s     DM   width_ms  nDM   DM_range        kind
+## pulse-like groups ('candidate'): 0, brightest 150
+## Galactic Center DM window 1500-2100, pulse-like, brightest 50
+## all groups, brightest 100
+    1  20.54   245.526   210.12    34.95 425895      0.0-2999.4   broadband interference
+    2  19.06     2.081   346.08    24.47 31613      0.0-2999.4   broadband interference
+    3  18.24   147.277   341.96    34.95 43226      0.0-2999.4   broadband interference
+    4  18.23   126.053   241.02    34.95 271354      0.0-2999.4   broadband interference
+    5  18.18    65.175   210.12    34.95 117829      0.0-2999.4   broadband interference
+    6  18.18   178.792   341.96    34.95 72427      0.0-2999.4   broadband interference
+    7  17.84    11.044   350.20    34.95 227892      0.0-2999.4   broadband interference
+    8  17.35   279.950   251.32    34.95 86428      0.0-2999.4   broadband interference
+    9  17.19   154.053   135.96    24.47 111781      0.0-2999.4   broadband interference
+   10  14.94   186.794   199.82    34.95 25755      4.1-2999.4   broadband interference
