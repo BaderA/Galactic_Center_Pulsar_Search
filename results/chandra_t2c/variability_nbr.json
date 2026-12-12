@@ -1,0 +1,9 @@
+{
+  "target": "nbr",
+  "n_obs": 58,
+  "const_rate_cts_per_Ms": 100.79038612341945,
+  "lr_stat": 108.61274758043174,
+  "dof": 57,
+  "p_constant": 4.539636044006703e-05,
+  "note": "LR test vs per-observation rates; background held at scaled observed counts; vignetting differences ignored (theta 3.7-8.7')"
+}

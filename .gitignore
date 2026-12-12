@@ -33,3 +33,6 @@ results/gm*/**/*.inf
 # folds from early test runs (kept locally only)
 results/presto/superseded/
 results/bl_*/superseded*/
+
+# CASA scratch tables (large temporary files)
+TempLattice*/

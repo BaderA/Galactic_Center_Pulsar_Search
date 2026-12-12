@@ -1,0 +1,5 @@
+name	ra	dec	err_ellipse_r0	significance	hard_hm	hard_ms	flux_aper_b	flux_aper_h	powlaw_gamma	powlaw_gamma_lolim	powlaw_gamma_hilim	powlaw_nh	powlaw_nh_lolim	powlaw_nh_hilim	acis_num	acis_time	conf_flag
+ 2CXO J174523.0-290159	2.663458e+02	-2.903312e+01	     0.32	     6.65	   0.9994	  -0.3098	1.826e-15	1.876e-15	         	         	         	         	         	         	  69	1933311.0	 TRUE
+ 2CXO J174523.0-290208	2.663459e+02	-2.903574e+01	     0.47	     3.55	   0.9357	  -0.1611	8.792e-16	9.876e-16	         	         	         	         	         	         	  69	1933304.8	 TRUE
+ 2CXO J174523.1-290204	2.663465e+02	-2.903476e+01	     0.31	     6.27	  -0.5971	   0.9994	3.122e-15	3.231e-15	   -1.010	   -2.902	    1.859	    748.7	         	     2793	  69	1933304.8	 TRUE
+ 2CXO J174523.6-290151	2.663487e+02	-2.903092e+01	     0.30	     8.25	   0.9519	  -0.3123	2.246e-15	2.306e-15	         	         	         	         	         	         	  70	1947136.2	FALSE

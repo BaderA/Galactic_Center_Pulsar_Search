@@ -483,6 +483,92 @@ most of the "scattered millisecond pulsar" gap left by Parkes, on two separate d
 scattering, slow pulsars (P >~ 0.3 s, poorly covered by a 5-min FFT, but covered by the Parkes FFA),
 binaries beyond zmax 200, intermittent emission on both days (2019-08-07 and 08-10), or a low pulsed fraction (very broad pulse; "beam pointing away" is excluded because T2b is seen in images).
 
+### NRAO (VLA) archive coverage of T2b (2026-12-07, data.nrao.edu, 4' radius)
+7,685 observations within 4' of T2b (1,661 VLA). Sensitivity = primary-beam gain at T2b
+(FWHM ~42'/f[GHz]). Most useful A/B-configuration sets (all public):
+| Project | Band | Config | Date | Offset | Gain | Note |
+|---|---|---|---|---|---|---|
+| 24B-326 | X (10 GHz) | A | 2024-12..2025-02, 8 EBs | 0.54' | 0.96 | "Exploring the Unique Radio Filaments and the GC"; pipeline-calibrated; ~675 GB |
+| 15A-264 | X + Ku | A | 2015-08, 3 EBs | 0.43' | 0.94-0.97 | BUTS (Ku thermal survey); 4.6 TB (spectral line) |
+| 16A-174 | C (6 GHz) | A, B | 2016 | 0.45' | 0.99 | GLOSTAR continuum survey; B calibrated |
+| 15A-257 | C, X, K | A/B | 2015 | 0.55-0.67' | 0.7-0.98 | maser survey (line set-up) |
+| 19A-397 | S (3 GHz) | A | 2019-08-25, 4 EBs | 3.16' | 0.87 | "Imaging Search for Binary and Millisecond Pulsars Near Sgr A*"; calibrated |
+| 20B-004 / 22A-409 | L + S | A | 2021-02 / 2022-06 | 3.39' | 0.85-0.96 | "A search for pulsars around the GC in Rotation Measures"; calibrated; full polarization; 0.7-1.6 TB each |
+| 19A-289 | C | A | 2019-09-08 | 3.80' | 0.44 | "Mining the Sgr A Complex..."; likely the Zhao+2020 2019 epoch |
+| 14A-231, 14A-346 | L, C | A | 2014 | 3.4-3.8' | 0.44-0.96 | Sgr A complex; likely the 2014 epochs |
+Many further C-band A/B epochs pointed at Sgr A* (1980-2026, gain ~0.5) could give a long light curve.
+Size/scattering test: GC scatter broadening ~1.3"/f[GHz]^2 (0.6" at 1.5 GHz, 0.01" at 10 GHz), so
+L/S A-config tests scattering size; X/Ku A-config (~0.2" beam) tests intrinsic structure.
+
+**Image-based GC pulsar-search projects in the archive (details from the archive records, 2026-12-07):**
+- **20B-004 (pilot, Feb 2021) and 22A-409 (May-Jun 2022), PI Kunal Mooley** (co-Is Sekhar, Jagannathan,
+  Frail, Pen): "A search for pulsars around the Galactic Center in Rotation Measures". VLA A-config,
+  L and S band, full polarization, pointed at Sgr A*; 4 + 8 sessions of ~310-430 GB, all pipeline-
+  calibrated. The 22A-409 proposal abstract says the pilot detected the known GC pulsars and Sgr A*
+  and found **two new steep-spectrum pulsar candidates** (positions not given). No refereed paper
+  found; an undergraduate article (Hetrick, Mooley & Jagannathan 2020, Macalester J. Phys. Astron. 8,
+  art. 7) describes an earlier RM search. Gain at T2b 0.96 (L) / 0.85 (S); at T2c 0.94 / 0.79.
+- **19A-397 (Aug 2019), PI Robert Wharton** (co-Is incl. Torne, Kramer, Eatough, Lazio, Bower, Cordes,
+  Desvignes, Chatterjee): "Imaging Search for Binary and Millisecond Pulsars Near Sgr A*": deep
+  **Stokes V (circular polarization)** imaging at 3 GHz, A-config, sensitive 1-450" from Sgr A*
+  (T2b 204", T2c 242" are inside). 4 sessions of 68-80 GB, pipeline-calibrated. Gain at T2b 0.87,
+  at T2c 0.82. No paper found. This is the smallest direct circular-polarization test of T2b and T2c.
+
+**Coverage of T2c (VLA, 4' radius, 5,440 observations):** best high-resolution sets: 15A-264 (X/Ku,
+A, 2015, 0.63', gain 0.94/0.87), 14A-247 (X/Ka, A, 2014, 0.41'), 16A-174 (GLOSTAR C, A/B, 2016,
+1.36', gain 0.90), VLASS 4.1 (S, 2026, 0.63'), 19A-397 / 20B-004 / 22A-409 (above). 24B-326 (X) is
+2.36' from T2c (gain 0.42).
+
+**19A-397 session 2019-08-25, first imaging (v1, 2026-12-08; results/vla/19A-397_0825_v1_*):** calibrated
+MS (NRAO restore, 146 GB tar streamed with scripts/stream_untar.py). The session is a 4-pointing pattern
+(SgrA N/S/E/W, ~40 min each, S band 2.05-3.95 GHz, beam 1.49" x 0.51"); v1 used field "SgrA S" only
+(3.16' from T2b, 3.8' from T2c), hogbom, 20,000 iterations, no self-calibration.
+- **Check passed:** Sgr A* I = 708 mJy, V = -1.93 mJy, **V/I = -0.27 +/- 0.01 %**, matching the known
+  -0.3 % (Bower et al.), so the circular-polarization calibration is sound.
+- **T2b, T2c not detected in Stokes I**: the clean stopped at its iteration limit with 4.8 mJy peak
+  residuals; the 20" cutouts are dominated by stripes from undeconvolved Galactic Center emission
+  (I rms 259 uJy at T2b, 129 uJy at T2c). Stokes V rms 25 uJy (T2b) and 16 uJy (T2c), ~3x thermal;
+  no V signal (T2b V = 19 +/- 25 uJy, T2c V = -9 +/- 16 uJy).
+- **v2 (2026-12-09):** 2 rounds of phase self-cal on Sgr A* (120 s, 30 s; gaintype T), mtmfs nterms 2,
+  scales 0/6/20 px, 300,000 iterations (hit the limit; I peak residual 4.8 -> 0.34 mJy). Sgr A*
+  V/I = -0.31 +/- 0.01 % (check passes again). Barely better at the targets: T2b I rms 190 uJy, V rms
+  24 uJy; T2c I rms 111 uJy, V rms 17 uJy; neither detected in I or V. The T2b cutout shows regular
+  parallel stripes (~3" period, fixed position angle) in I and V: the signature of a few bad
+  visibilities (RFI or a bad baseline), not of deconvolution errors. Next (v3): flag residual
+  outliers (rflag/tfcrop on corrected - model) and re-image.
+- **v3 (2026-12-09):** rflag + tfcrop on the residuals flagged a further 6.9 % (10.7 -> 17.6 %), then the
+  same imaging. No change at the targets: T2b I rms 186 uJy, V = -42 +/- 23 uJy; T2c I rms 103 uJy,
+  V = 28 +/- 18 uJy; Sgr A* V/I = -0.30 %. So the stripes are not from a few bad visibilities either;
+  diagnosing with full-field residual maps (scripts/vla_diag.py).
+- **Diagnosis (v3 residual maps, results/vla/19A-397_0825_v3_diag.png):** the residuals form radial spokes
+  centred on Sgr A* (0.66 Jy), falling slowly with distance (residual I rms 197 uJy within 0.5' of Sgr A*,
+  149 uJy at 2-2.5', 120 uJy at 3-3.5'; V 21 -> 15 uJy); the stripes at T2b point at Sgr A*. Dynamic
+  range ~4,000. Spokes like these come from errors on the bright source that phase-only self-cal cannot
+  fix (antenna amplitude errors and/or Sgr A*'s intrinsic variability). East of Sgr A* (around T2c)
+  there is also a blotchy ~10" pattern from extended emission larger than the largest clean scale.
+  Next (v4): amplitude+phase self-cal (gaintype T, 300 s) and a 60-px (9") clean scale.
+- **v4 (2026-12-10):** amplitude+phase self-cal (300 s, gaintype T) on top of the phase rounds, scales
+  0/6/20/60 px. No improvement: residual I rms 184 uJy near Sgr A* -> 112 uJy at 3-3.5'; T2b I rms
+  204 uJy, V = -32 +/- 25 uJy; T2c I rms 103 uJy, V = -32 +/- 18 uJy; Sgr A* V/I = -0.32 %.
+  The field pointings (SgrA N/S/E/W) are only 15" from Sgr A*, so bandwidth/time smearing of Sgr A*
+  is not the cause. Most likely: each pointing has only 8 five-minute snapshots spread over 3.5 h,
+  so the point-spread function has strong radial spoke sidelobes, and any inconsistency in the model
+  of Sgr A* and the mini-spiral between snapshots (Sgr A* varies on minute-hour timescales) leaves
+  spokes at ~1/4,000 of 0.66 Jy. Fixing that needs per-scan modelling of Sgr A* (peeling) or many
+  more snapshots (all 4 pointings x 4 sessions).
+- **Status of the 19A-397 test:** after four imaging passes (~25 h of computing) the one-session data
+  cannot reach the ~5-10 uJy Stokes V noise needed; neither T2b nor T2c is detected in Stokes I
+  (rms 100-200 uJy), so no V/I can be formed. Stokes V at the positions: T2b -32 +/- 25 uJy,
+  T2c -32 +/- 18 uJy (no signal; |V| < ~75 and ~55 uJy at 3 sigma).
+- **Peeling Sgr A* (2026-12-10, scripts/vla_peel_sgra.py):** subtracted the rest-of-field model, solved
+  60-s amplitude+phase gains per polarization toward Sgr A*, subtracted it and re-imaged 90" fields.
+  The visibilities confirm it worked (median |vis| 0.77 Jy -> 0.14 Jy; Sgr A* model 0.74 Jy), but the
+  noise at the targets did not change (T2b I rms 237 uJy, V = -26 +/- 22 uJy; T2c I rms 105 uJy,
+  V = -31 +/- 17 uJy). So Sgr A* itself is not what limits the images: the residual spokes come from
+  the extended Sgr A West/East emission (also centred on Sgr A*), which an 8-snapshot uv coverage
+  cannot deconvolve to the ~1e-5 level needed. **Conclusion: this VLA session cannot test T2b/T2c.**
+  The MeerKAT GC23 track (10.8 h continuous, 64 dishes, full polarization) is the right data set.
+
 ### T2c: literature and archive check (2026-12-05)
 T2c = 17:45:23.02 -29:02:00.9 = G359.890-0.007, 4.0' from Sgr A*.
 - **Not a named object.** No paper or catalogue found that names or discusses it. Nearby named
@@ -542,3 +628,50 @@ and inside the BL 8' bulge.
 3. Two tier-2 candidates fall inside the BL 8' bulge. If the authors share data, the BL short
    pointings whose 1.4' beams cover them could be re-searched with a lower threshold, since a
    targeted position needs far fewer trials than a blind search.
+
+## T2c: stacked Chandra spectrum, Fe-line test and variability (2026-12-12)
+
+**Counterpart.** The Chandra Source Catalog (2.2) source nearest T2c is 2CXO J174523.0-290159, 1.7″ from the MeerKAT position. Its X-ray position error is 0.32″ (95 %). It is flagged as confused: two other sources lie 4.5″ (2CXO J174523.1-290204) and 7.8″ away. With three sources in 8″, I estimate (not computed) a 10–15 % chance that the 1.7″ match is a coincidence. Catalogue hardness ratio H–M = 1.00, meaning no photons below 2 keV.
+
+**Data.**
+- 125 ACIS observations are listed in the catalogue stacks. 61 put the source on an active, non-grating chip (`results/chandra_t2c/obsids.csv`); 58 extracted cleanly. 1561 had only a merged event file; 6646 and 7559 failed in the specextract weight-map step.
+- Total 1.74 Ms, at 3.7–8.7′ off-axis.
+- 2″ source circle and 4–15″ background annulus, with the catalogue sources masked (`scripts/chandra_t2c_extract.py`).
+- Fits are 2–8 keV, unbinned, using the W-statistic with tbabs (wilm/vern) and 90 % intervals (`scripts/chandra_t2c_fit.py`).
+
+| | T2c counterpart (J174523.0-290159) | Neighbour, pipeline check (J174523.1-290204) |
+|---|---|---|
+| Net counts 2–8 keV | 99.0 (161 in aperture) | 176.5 (243 in aperture) |
+| Power law: N_H (10²² cm⁻²) | 15.3 (4.5–37.7) | 14.9 (1.8–25.7) |
+| Power law: Γ | 1.37 (−0.20 to 4.24) | 0.16 (−1.48 to 1.23) |
+| apec: kT (keV), Z/Z☉, N_H | 3.9 (>1.2), 0.93, 20.7 (12.4–41.9) | 6.9 (3.9–10.0), 5 (≥2.0, at model limit), 23.4 (18.3–31.1) |
+| 6.7 keV line EW (keV) | 0.49, 90 % upper 1.88; Δwstat vs power law = 1.49 (not significant) | 1.35 (≈0.75–3.14); Δwstat = 21.99 |
+| Flux 2–8 keV, unabsorbed (power law) | 6.7×10⁻¹⁵ erg s⁻¹ cm⁻² | 1.2×10⁻¹⁴ |
+| Constant-rate test (58 obs) | p = 0.41 | p = 4.5×10⁻⁵ |
+
+Catalogue comparison for the neighbour: CSC power law N_H = 7.5×10²² (68 % upper 28×10²²), Γ = −1.0 (−2.9 to 1.9). This agrees with our fit within its errors, so the pipeline passes.
+
+**Fe-line sensitivity (300 simulations per row; detection means Δwstat > 2.71).**
+
+| True EW | T2c: fraction detected | Neighbour: fraction detected |
+|---|---|---|
+| 0 (false alarms) | 0.06 | 0.05 |
+| 0.15 keV | 0.10 | 0.19 |
+| 0.30 keV | 0.14 | 0.50 |
+| 0.50 keV | 0.14 | 0.80 |
+| 1.00 keV | 0.34 | 0.99 |
+
+**Conclusions.**
+1. **T2c's X-ray counterpart lies at the Galactic Centre or beyond.** N_H ≥ 4.5×10²² cm⁻² (power law, 90 % lower bound), comparable to the column towards Sgr A*. This rules out a foreground star or nearby accreting white dwarf as the X-ray source. At 8.2 kpc, L(2–8 keV) is roughly 5–7×10³¹ erg s⁻¹ for the power-law and apec fits. That is consistent with a pulsar or pulsar wind nebula, and equally with a Galactic Centre accreting white dwarf.
+2. **The Fe-line test cannot decide.** With 99 net counts, even a 1 keV equivalent-width line is detected only 34 % of the time. The non-detection therefore says nothing about a white-dwarf origin. The same method clearly detects the line in the brighter neighbour.
+3. **No variability is detected** (p = 0.41). With these counts this is a weak constraint either way.
+4. **The neighbour 4.5″ away has the signature of a Galactic Centre accreting white dwarf:** a hot (kT ≈ 7 keV), iron-rich plasma with a strong 6.7 keV line, Galactic Centre absorption, and significant variability. T2c's radio position is 1.7″ from the counterpart and 4.5″ from this neighbour, so the radio source is not the neighbour. The neighbour still shows what most faint X-ray sources here are.
+5. **Net:** the Chandra archive cannot settle what T2c is beyond placing its X-ray match at Galactic Centre distance. The discriminating tests remain radio polarization and variability (MeerKAT GC23) and deeper pulsation searches.
+
+**Limits.**
+- Archive event files were not reprocessed.
+- The constant-rate test ignores differences in effective area between pointings (θ 3.7–8.7′).
+- No slow-pulsation search was done: no single observation has more than 17 counts in the aperture, about 11 of them expected background.
+- The light-curve error bars are Gehrels 1σ limits on aperture counts.
+
+Files: `results/chandra_t2c/` (`fits_*.csv`, `fe_sims_*.csv`, `variability_*.json`, `*_spectrum.png`, `lightcurve_*.png`, `extract_summary_*.csv`). Data are in `C:\Users\alisa\chandra` (1.2 GB), not in the repo.

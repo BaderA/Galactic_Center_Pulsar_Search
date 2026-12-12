@@ -1,0 +1,32 @@
+{
+ "T2b": {
+  "pb_gain": 0.877,
+  "peak_offset_arcsec": 1.01,
+  "I_uJy": 517.1,
+  "I_rms_uJy": 236.5,
+  "V_uJy": -25.9,
+  "V_rms_uJy": 22.1,
+  "I_snr": 2.2,
+  "V_snr": -1.2
+ },
+ "beams": {
+  "T2b": [
+   1.432,
+   0.499
+  ],
+  "T2c": [
+   1.431,
+   0.498
+  ]
+ },
+ "T2c": {
+  "pb_gain": 0.813,
+  "peak_offset_arcsec": 2.12,
+  "I_uJy": 72.1,
+  "I_rms_uJy": 104.6,
+  "V_uJy": -30.6,
+  "V_rms_uJy": 16.9,
+  "I_snr": 0.7,
+  "V_snr": -1.8
+ }
+}

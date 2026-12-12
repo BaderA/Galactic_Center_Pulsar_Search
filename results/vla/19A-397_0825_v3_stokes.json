@@ -1,0 +1,43 @@
+{
+ "image": "/home/alisa/vla_work/19A-397_0825_v3",
+ "beam_arcsec": [
+  1.478,
+  0.508
+ ],
+ "targets": {
+  "T2b": {
+   "pb_gain": 0.876,
+   "peak_offset_arcsec": 1.42,
+   "I_uJy": 487.7,
+   "I_rms_uJy": 185.5,
+   "V_uJy": -42.2,
+   "V_rms_uJy": 23.3,
+   "I_snr": 2.6,
+   "V_snr": -1.8
+  },
+  "T2c": {
+   "pb_gain": 0.816,
+   "peak_offset_arcsec": 2.02,
+   "I_uJy": 59.9,
+   "I_rms_uJy": 103.4,
+   "V_uJy": 28.3,
+   "V_rms_uJy": 17.9,
+   "I_snr": 0.6,
+   "V_snr": 1.6
+  },
+  "SgrA*": {
+   "pb_gain": 0.999,
+   "peak_offset_arcsec": 0.15,
+   "I_uJy": 656923.1,
+   "I_rms_uJy": 2738.9,
+   "V_uJy": -1958.5,
+   "V_rms_uJy": 83.4,
+   "I_snr": 239.9,
+   "V_snr": -23.5,
+   "V_over_I_pct": -0.3,
+   "V_over_I_err_pct": 0.01,
+   "absV_over_I_3sigma_limit_pct": 0.34
+  }
+ },
+ "ms": "/mnt/c/Users/alisa/vla/19A-397/pipeline.61382.03062500013/19A-397.sb37006961.eb37111987.58720.00010693287.ms"
+}

@@ -1,0 +1,9 @@
+{
+  "target": "t2c",
+  "n_obs": 58,
+  "const_rate_cts_per_Ms": 57.04226037887997,
+  "lr_stat": 58.67426843768203,
+  "dof": 57,
+  "p_constant": 0.4138547678449137,
+  "note": "LR test vs per-observation rates; background held at scaled observed counts; vignetting differences ignored (theta 3.7-8.7')"
+}

@@ -1,0 +1,33 @@
+{
+ "rings_around_SgrA": {
+  "0.0-0.5'": {
+   "resid_I_rms_uJy": 196.9,
+   "resid_V_rms_uJy": 20.6
+  },
+  "0.5-1.0'": {
+   "resid_I_rms_uJy": 177.2,
+   "resid_V_rms_uJy": 20.3
+  },
+  "1.0-1.5'": {
+   "resid_I_rms_uJy": 170.5,
+   "resid_V_rms_uJy": 19.5
+  },
+  "1.5-2.0'": {
+   "resid_I_rms_uJy": 161.4,
+   "resid_V_rms_uJy": 18.4
+  },
+  "2.0-2.5'": {
+   "resid_I_rms_uJy": 148.9,
+   "resid_V_rms_uJy": 16.9
+  },
+  "2.5-3.0'": {
+   "resid_I_rms_uJy": 135.1,
+   "resid_V_rms_uJy": 15.7
+  },
+  "3.0-3.5'": {
+   "resid_I_rms_uJy": 119.7,
+   "resid_V_rms_uJy": 14.9
+  }
+ },
+ "pixel_arcsec": 0.14999999982030646
+}
