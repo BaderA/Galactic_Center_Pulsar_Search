@@ -1,4 +1,4 @@
-"""List every public Parkes search-mode observation within a few arcminutes of T2b.
+"""List every public Parkes search-mode observation within a few arcminutes of a candidate (default T2b).
 
 Groups the CSIRO Data Access Portal files by observation (file-name prefix + backend) and prints
 one line per observation: project, source name, date, offset from T2b, number of files, size.
@@ -20,7 +20,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import parkes_stream_reduce as psr  # noqa: E402
 
-T2B = ("17:45:34.19", "-29:03:36.8")
+TARGETS = {"T2b": ("17:45:34.19", "-29:03:36.8"), "T2c": ("17:45:23.02", "-29:02:00.9"),
+           "T3b": ("17:45:21.05", "-28:54:44.2")}
 
 
 def sexa_deg(s: str, hours: bool) -> float:
@@ -51,8 +52,11 @@ def coord(v, hours: bool):
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--radius", type=float, default=7.0, help="arcmin")
-    ap.add_argument("--out", default=os.path.join(psr.ROOT, "pulsar_data", "parkes", "obs_near_T2b.json"))
+    ap.add_argument("--target", default="T2b", choices=sorted(TARGETS))
+    ap.add_argument("--out", default=None, help="default pulsar_data/parkes/obs_near_<target>.json")
     a = ap.parse_args()
+    T2B = TARGETS[a.target]
+    a.out = a.out or os.path.join(psr.ROOT, "pulsar_data", "parkes", f"obs_near_{a.target}.json")
     q = dict(observationMode="Search", coneRaHms=T2B[0], coneDecDms=T2B[1], coneRadius=str(a.radius),
              rpp="100", so="ASC")
     rows, page = [], 1
@@ -99,7 +103,7 @@ def main() -> int:
                     "freq": first(e, "centreFrequency", "centerFrequency", "frequency", "obsFreq"),
                     "bw": first(e, "bandwidth", "obsBandwidth"), "example": e})
     out.sort(key=lambda x: (x["offset_arcmin"] if x["offset_arcmin"] is not None else 99, x["prefix"]))
-    print(f"\n{len(rows)} files in {len(out)} observations within {a.radius}' of T2b:\n")
+    print(f"\n{len(rows)} files in {len(out)} observations within {a.radius}' of {a.target}:\n")
     print(f"{'prefix':32} {'backend':8} {'source':16} {'project':8} {'date':20} {'off':>5} "
           f"{'files':>5} {'TB':>6} {'freq':>7}")
     for o in out:

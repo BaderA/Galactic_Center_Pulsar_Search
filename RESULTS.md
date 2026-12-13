@@ -675,3 +675,13 @@ Catalogue comparison for the neighbour: CSC power law N_H = 7.5×10²² (68 % up
 - The light-curve error bars are Gehrels 1σ limits on aperture counts.
 
 Files: `results/chandra_t2c/` (`fits_*.csv`, `fe_sims_*.csv`, `variability_*.json`, `*_spectrum.png`, `lightcurve_*.png`, `extract_summary_*.csv`). Data are in `C:\Users\alisa\chandra` (1.2 GB), not in the repo.
+
+## T3b: Parkes archive coverage (2026-12-12, `scripts/parkes_find_obs.py --target T3b --radius 10`)
+- 231 search-mode observations lie within 10' of T3b (`pulsar_data/parkes/obs_near_T3b.json`).
+- The Gm0840-0000 data already searched for T2c are 5.8' from T3b. The gain there is 0.38/0.11/0.02 at 2/3/4 GHz, about 7.6x worse than for T2c at 3 GHz, so that search does not constrain T3b. Expected T3b flux at 3 GHz is about 0.15-0.28 mJy for alpha -1.4 to -0.7.
+- The best unused pointing is **Gm0420+0727** (P991, 2019-04-21, UWL). It is 2.0' from T3b and lasts about 88 min (90 files of 58.7 s, 1.11 TB raw), with gain 0.89/0.77/0.63 at 2/3/4 GHz. Estimated limits are about 30-100 uJy at 3 GHz, scaled from the Gm0840 limits for T2c and not yet injection-tested.
+- Other options:
+  - GC_0.02+0.09 (PX600, 2020-04-25): 2.4', 3 x ~10.5 min.
+  - G0420+0727: 3.2', ~88 min.
+  - P860 G000.0+00.0 (2018): 2.0', nine ~75 min sessions at 1.4 GHz, 0.02 TB each. These are only sensitive to slow or weakly scattered pulsars.
+- Not yet downloaded.
